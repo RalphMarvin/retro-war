@@ -11,6 +11,6 @@
   "spread": 1,
   "projectileSpeed": 60,
   "projectilesPerShot": 1,
-  "crit": {"chance": 0.1, "multiplier": 2},
+  "crit": {"chance": 0.05, "multiplier": 2},
   "unlock": {"type": "none"}
 }

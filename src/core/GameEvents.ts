@@ -21,7 +21,7 @@ export interface GameEventMap {
   /** A fully resolved shot: one entry per ray, used by tracers, impacts and audio. */
   shotResolved: {weaponId: string; originX: number; originZ: number; rays: ShotRay[]};
   damageApplied: {targetId: string; amount: number; health: number; maxHealth: number; critical: boolean; x: number; z: number};
-  enemyDefeated: {id: string; x: number; z: number};
+  enemyDefeated: {id: string; enemyType: string; x: number; z: number};
 }
 
 export class GameEvents extends EventBus<GameEventMap> {}

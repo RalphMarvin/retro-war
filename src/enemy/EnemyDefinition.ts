@@ -1,6 +1,6 @@
 export type EnemyStyle = 'ranged' | 'melee';
 
-/** Static enemy data (spec §7, §25). Numbers are placeholders pending balance tuning. */
+/** Static enemy data (spec §7, §25). Only health is spec-sourced (illustrative); the rest are placeholders. */
 export interface EnemyDefinition {
   id: string;
   displayName: string;

@@ -12,6 +12,8 @@ export interface AimAssistConfig {
   stickyConeDeg: number;
   /** A rival must beat the locked target's score by this much to steal the lock (0..1). */
   switchMargin: number;
+  /** Extra preference (0..1) for low-health targets; 0 ignores health. */
+  healthPriority?: number;
   /** Stick turning faster than this (rad/s) is a deliberate override. */
   overrideRate: number;
   /** Seconds assist stays off after an override. */
@@ -23,6 +25,8 @@ export interface AimCandidate {
   x: number;
   z: number;
   alive: boolean;
+  /** 0..1 of max; optional, used for the priority weight. */
+  healthFraction?: number;
 }
 
 export interface AimAssistDeps {
@@ -114,7 +118,8 @@ export class AimAssist {
       if (offset > (isLocked ? sticky : cone)) continue;
       if (!this.deps.hasLineOfSight(origin, {x: t.x, z: t.z})) continue;
 
-      const score = ANGLE_WEIGHT * (offset / sticky) + (1 - ANGLE_WEIGHT) * (dist / c.range);
+      const base = ANGLE_WEIGHT * (offset / sticky) + (1 - ANGLE_WEIGHT) * (dist / c.range);
+      const score = base + (c.healthPriority ?? 0) * (t.healthFraction ?? 1);
       const entry = {id: t.id, delta, offset, score};
       if (isLocked) locked = entry;
       if (!best || score < best.score) best = entry;

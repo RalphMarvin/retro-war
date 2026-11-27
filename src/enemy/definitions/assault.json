@@ -2,7 +2,7 @@
   "id": "assault",
   "displayName": "Assault",
   "style": "melee",
-  "maxHealth": 90,
+  "maxHealth": 75,
   "armor": 0.1,
   "radius": 0.5,
   "moveSpeed": 3.9,

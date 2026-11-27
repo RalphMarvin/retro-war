@@ -76,7 +76,7 @@ export class GameSession {
     const movement = new PlayerMovement(world, bounds);
     const aiming = new PlayerAiming(
       new AimAssist({
-        candidates: () => this.enemies.enemies,
+        candidates: () => this.enemies.enemies.map((e) => ({id: e.id, x: e.x, z: e.z, alive: e.alive, healthFraction: e.health / e.maxHealth})),
         hasLineOfSight: (a, b) => world.hasLineOfSight(a, b),
       }),
     );

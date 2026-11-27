@@ -192,7 +192,7 @@ describe('CombatService', () => {
     const res = svc.fire(shot);
     expect(e.alive).toBe(false);
     expect(res.defeated).toEqual(['e1']);
-    expect(log.defeated).toEqual([{id: 'e1', x: 0, z: -5}]);
+    expect(log.defeated).toEqual([{id: 'e1', enemyType: 'unknown', x: 0, z: -5}]);
     svc.fire(shot);
     expect(log.defeated).toHaveLength(1);
     expect(log.damage).toHaveLength(2);

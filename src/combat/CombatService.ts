@@ -12,6 +12,8 @@ export interface Combatant extends ActorCircle {
   armor: number;
   readonly alive: boolean;
   applyDamage(amount: number): void;
+  /** Enemy type id reported on defeat events (§24). */
+  readonly typeId?: string;
 }
 
 export interface ShotRequest {
@@ -94,7 +96,7 @@ export class CombatService {
       });
       if (!target.alive) {
         defeated.push(id);
-        this.events.emit('enemyDefeated', {id, x: target.x, z: target.z});
+        this.events.emit('enemyDefeated', {id, enemyType: target.typeId ?? 'unknown', x: target.x, z: target.z});
       }
     }
 

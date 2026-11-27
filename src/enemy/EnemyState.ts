@@ -4,6 +4,7 @@ export enum EnemyAIState {
   Idle = 'idle',
   Detecting = 'detecting',
   Chasing = 'chasing',
+  Repositioning = 'repositioning',
   Attacking = 'attacking',
   Recovering = 'recovering',
   Dead = 'dead',

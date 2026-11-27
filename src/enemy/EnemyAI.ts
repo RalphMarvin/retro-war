@@ -58,7 +58,8 @@ export class EnemyAI {
       case EnemyAIState.Detecting:
         return this.detecting();
       case EnemyAIState.Chasing:
-        return this.chasing(dt);
+      case EnemyAIState.Repositioning:
+        return this.pursuing(dt);
       case EnemyAIState.Attacking:
         return this.attacking();
       case EnemyAIState.Recovering:
@@ -79,7 +80,8 @@ export class EnemyAI {
     else if (s.stateTime >= s.def.reactionTime) this.enter(EnemyAIState.Chasing);
   }
 
-  private chasing(dt: number): void {
+  /** Chasing (closing in / hunting) and Repositioning (ranged spacing under sight) share one body. */
+  private pursuing(dt: number): void {
     const e = this.enemy;
     const s = e.state;
     if (!this.world.getPlayer().alive || s.unseenFor > s.def.memoryTime) return this.enter(EnemyAIState.Idle);
@@ -88,8 +90,11 @@ export class EnemyAI {
       return this.enter(EnemyAIState.Attacking);
     }
     this.facePlayer();
+    const spacing = s.def.style === 'ranged' && s.senses.lineOfSight;
+    if (spacing && s.ai === EnemyAIState.Chasing) s.ai = EnemyAIState.Repositioning;
+    else if (!spacing && s.ai === EnemyAIState.Repositioning) s.ai = EnemyAIState.Chasing;
     if (s.def.style === 'melee') charge(e, this.world, dt);
-    else if (s.senses.lineOfSight) reposition(e, this.world, dt);
+    else if (spacing) reposition(e, this.world, dt);
     else chase(e, this.world, dt);
   }
 

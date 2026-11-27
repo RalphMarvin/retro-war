@@ -63,6 +63,23 @@ describe('enemy data', () => {
   });
 });
 
+describe('spec alignment', () => {
+  it('uses the spec health values and type ordering', () => {
+    expect([RIFLEMAN.maxHealth, ASSAULT.maxHealth, HEAVY.maxHealth]).toEqual([60, 75, 180]);
+    expect(ASSAULT.moveSpeed).toBeGreaterThan(RIFLEMAN.moveSpeed);
+    expect(HEAVY.moveSpeed).toBeLessThan(RIFLEMAN.moveSpeed);
+    expect(HEAVY.attackCooldown).toBeGreaterThan(Math.max(RIFLEMAN.attackCooldown, ASSAULT.attackCooldown));
+    expect(HEAVY.damage).toBeGreaterThan(RIFLEMAN.damage);
+    expect(ASSAULT.attackRange).toBeLessThan(RIFLEMAN.attackRange);
+  });
+
+  it('exposes runtime-state accessors', () => {
+    const e = new Enemy('x', RIFLEMAN, 1, 2);
+    expect(e.typeId).toBe('rifleman');
+    expect(e.position).toEqual({x: 1, z: 2});
+  });
+});
+
 describe('EnemyHealth', () => {
   it('takes damage, dies at zero and ignores further damage', () => {
     const h = new EnemyHealth(50, 0);
@@ -120,7 +137,7 @@ describe('EnemyAI transitions', () => {
   it('detecting → chasing after the reaction time', () => {
     const {enemy, run} = setup(RIFLEMAN, FAR);
     run(RIFLEMAN.reactionTime + 0.3);
-    expect(enemy.aiState).toBe(S.Chasing);
+    expect(enemy.aiState).toBe(S.Repositioning);
   });
 
   it('chasing closes distance when out of attack range', () => {
@@ -148,7 +165,7 @@ describe('EnemyAI transitions', () => {
     run(RIFLEMAN.reactionTime + RIFLEMAN.telegraphTime + 0.3);
     expect(attacks).toHaveLength(1);
     run(RIFLEMAN.recoverTime + 0.1);
-    expect(enemy.aiState).toBe(S.Chasing);
+    expect(enemy.aiState).toBe(S.Repositioning);
     run(RIFLEMAN.attackCooldown + RIFLEMAN.telegraphTime + 0.3);
     expect(attacks).toHaveLength(2);
   });
@@ -159,7 +176,7 @@ describe('EnemyAI transitions', () => {
     world.los = false;
     run(0.5);
     expect(attacks).toHaveLength(0);
-    expect(enemy.aiState).toBe(S.Chasing);
+    expect(enemy.aiState).toBe(S.Chasing); // lost sight: falls back from repositioning to chasing
     run(RIFLEMAN.memoryTime + 0.5);
     expect(enemy.aiState).toBe(S.Idle);
   });
@@ -167,21 +184,22 @@ describe('EnemyAI transitions', () => {
   it('returns to idle when the player dies', () => {
     const {enemy, world, run} = setup(RIFLEMAN, FAR);
     run(RIFLEMAN.reactionTime + 0.3);
-    expect(enemy.aiState).toBe(S.Chasing);
+    expect(enemy.aiState).toBe(S.Repositioning);
     world.player.alive = false;
     run(0.2);
     expect(enemy.aiState).toBe(S.Idle);
   });
 
-  it.each([S.Idle, S.Detecting, S.Chasing, S.Attacking, S.Recovering])('%s → dead when health reaches zero', (from) => {
+  it.each([S.Idle, S.Detecting, S.Chasing, S.Repositioning, S.Attacking, S.Recovering])('%s → dead when health reaches zero', (from) => {
     const {enemy, attacks, run} = setup(RIFLEMAN, 9);
     const steps: Partial<Record<S, number>> = {
       [S.Detecting]: 0.1,
       [S.Chasing]: RIFLEMAN.reactionTime + 0.02,
+      [S.Repositioning]: RIFLEMAN.reactionTime + 0.1,
       [S.Attacking]: RIFLEMAN.reactionTime + 0.1,
       [S.Recovering]: RIFLEMAN.reactionTime + RIFLEMAN.telegraphTime + 0.2,
     };
-    if (from === S.Idle) enemy.state.senses.detected = false;
+    if (from === S.Repositioning) enemy.state.cooldown = 99;
     run(steps[from] ?? 0);
     if (from === S.Idle) expect(enemy.aiState).toBe(S.Idle);
     else expect(enemy.aiState).toBe(from);
@@ -201,6 +219,27 @@ describe('EnemyAI transitions', () => {
     run(3);
     expect(enemy.aiState).toBe(S.Dead);
     expect(enemy.x).toBe(x);
+  });
+});
+
+describe('chasing ⇄ repositioning', () => {
+  it('ranged enemies reposition under sight and chase without it', () => {
+    const {enemy, world, run} = setup(RIFLEMAN, FAR);
+    run(RIFLEMAN.reactionTime + 0.3);
+    expect(enemy.aiState).toBe(S.Repositioning);
+    world.los = false;
+    run(0.3);
+    expect(enemy.aiState).toBe(S.Chasing);
+    world.los = true;
+    enemy.state.cooldown = 99; // keep it from attacking so the spacing state is observable
+    run(0.3);
+    expect(enemy.aiState).toBe(S.Repositioning);
+  });
+
+  it('melee enemies chase and never reposition', () => {
+    const {enemy, run} = setup(ASSAULT, 8);
+    run(ASSAULT.reactionTime + 0.3);
+    expect(enemy.aiState).toBe(S.Chasing);
   });
 });
 

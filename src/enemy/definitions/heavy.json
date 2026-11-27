@@ -2,7 +2,7 @@
   "id": "heavy",
   "displayName": "Heavy",
   "style": "ranged",
-  "maxHealth": 200,
+  "maxHealth": 180,
   "armor": 0.3,
   "radius": 0.6,
   "moveSpeed": 1.6,

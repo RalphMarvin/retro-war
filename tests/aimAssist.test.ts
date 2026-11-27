@@ -99,6 +99,20 @@ describe('AimAssist wall filtering', () => {
   });
 });
 
+describe('AimAssist priority', () => {
+  it('slightly prefers a wounded target when otherwise equal', () => {
+    const {assist} = make([{...at('healthy', 5, 6), healthFraction: 1}, {...at('hurt', -5, 6), healthFraction: 0.2}], {...CFG, healthPriority: 0.1});
+    assist.apply(ORIGIN, 0, DT);
+    expect(assist.target).toBe('hurt');
+  });
+
+  it('does not let health beat a clearly better aimed target', () => {
+    const {assist} = make([{...at('aligned', 1, 6), healthFraction: 1}, {...at('hurt', 17, 6), healthFraction: 0.1}], {...CFG, healthPriority: 0.1});
+    assist.apply(ORIGIN, 0, DT);
+    expect(assist.target).toBe('aligned');
+  });
+});
+
 describe('AimAssist stickiness', () => {
   it('keeps the locked target while a similar rival is marginally better', () => {
     const {assist, list} = make([at('a', 8, 6), at('b', 12, 6)]);
@@ -211,6 +225,18 @@ describe('PlayerAiming integration', () => {
     settle(new PlayerAiming(new AimAssist(deps, CFG)), on, input(true, 0, 1));
     const target = Math.PI - 8 * DEG;
     expect(Math.abs(on.yaw - target)).toBeLessThan(Math.abs(off.yaw - target));
+  });
+
+  it('tracks a target while fire is held without the aim stick', () => {
+    const p = new PlayerState();
+    p.x = 0;
+    p.z = 0;
+    p.yaw = Math.PI;
+    const enemy: AimCandidate = {id: 'e', x: Math.sin(Math.PI - 8 * DEG) * 6, z: Math.cos(Math.PI - 8 * DEG) * 6, alive: true};
+    const assist = new AimAssist({candidates: () => [enemy], hasLineOfSight: () => true}, CFG);
+    settle(new PlayerAiming(assist), p, {...EMPTY_INPUT, fire: true});
+    expect(assist.target).toBe('e');
+    expect(Math.abs(p.yaw - (Math.PI - 8 * DEG))).toBeLessThan(2 * DEG);
   });
 
   it('does nothing when the aim stick is not active', () => {

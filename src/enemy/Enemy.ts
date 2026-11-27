@@ -46,6 +46,14 @@ export class Enemy implements Combatant {
     return this.vitals.alive;
   }
 
+  get typeId(): string {
+    return this.def.id;
+  }
+
+  get position(): {x: number; z: number} {
+    return {x: this.state.x, z: this.state.z};
+  }
+
   get aiState(): EnemyAIState {
     return this.state.ai;
   }

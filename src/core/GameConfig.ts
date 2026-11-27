@@ -50,6 +50,8 @@ export const GameConfig = {
     coneDeg: 18,
     stickyConeDeg: 28,
     switchMargin: 0.2,
+    /** Extra preference (0..1) for low-health targets; 0 ignores health. */
+    healthPriority: 0.1,
     /** Stick turning faster than this (rad/s) counts as a deliberate override. */
     overrideRate: 6,
     overrideRecovery: 0.25,
