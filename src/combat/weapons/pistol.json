@@ -1,0 +1,16 @@
+{
+  "id": "pistol",
+  "displayName": "Pistol",
+  "baseDamage": 20,
+  "fireRate": 3,
+  "automatic": false,
+  "magazineSize": 12,
+  "reloadDuration": 1.2,
+  "switchDuration": 0.4,
+  "effectiveRange": 14,
+  "spread": 1,
+  "projectileSpeed": 60,
+  "projectilesPerShot": 1,
+  "crit": {"chance": 0.1, "multiplier": 2},
+  "unlock": {"type": "none"}
+}

@@ -1,0 +1,19 @@
+{
+  "id": "heavy",
+  "displayName": "Heavy",
+  "style": "ranged",
+  "maxHealth": 200,
+  "armor": 0.3,
+  "radius": 0.6,
+  "moveSpeed": 1.6,
+  "detectionRadius": 13,
+  "attackRange": 9,
+  "preferredDistance": 6,
+  "attackCooldown": 2.2,
+  "telegraphTime": 0.7,
+  "recoverTime": 0.8,
+  "reactionTime": 0.5,
+  "memoryTime": 4,
+  "damage": 18,
+  "spread": 5
+}

@@ -1,0 +1,19 @@
+{
+  "id": "rifleman",
+  "displayName": "Rifleman",
+  "style": "ranged",
+  "maxHealth": 60,
+  "armor": 0,
+  "radius": 0.45,
+  "moveSpeed": 2.6,
+  "detectionRadius": 14,
+  "attackRange": 11,
+  "preferredDistance": 8,
+  "attackCooldown": 1.6,
+  "telegraphTime": 0.45,
+  "recoverTime": 0.5,
+  "reactionTime": 0.35,
+  "memoryTime": 4,
+  "damage": 8,
+  "spread": 3
+}

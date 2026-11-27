@@ -1,0 +1,16 @@
+{
+  "id": "shotgun",
+  "displayName": "Shotgun",
+  "baseDamage": 12,
+  "fireRate": 1.1,
+  "automatic": false,
+  "magazineSize": 6,
+  "reloadDuration": 2.6,
+  "switchDuration": 0.6,
+  "effectiveRange": 7,
+  "spread": 9,
+  "projectileSpeed": 50,
+  "projectilesPerShot": 8,
+  "crit": {"chance": 0.05, "multiplier": 1.5},
+  "unlock": {"type": "level", "value": 6}
+}

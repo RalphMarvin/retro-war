@@ -1,0 +1,52 @@
+import type {Rng} from '../../combat/Damage';
+import {castRay} from '../../combat/HitDetection';
+import type {ShotRay} from '../../core/GameEvents';
+import type {AABB} from '../../world/collisionMath';
+import type {Enemy} from '../Enemy';
+import type {PlayerTarget} from '../EnemyWorld';
+
+export interface AttackResult {
+  hit: boolean;
+  damage: number;
+  /** Tracer for ranged attacks; empty for melee. */
+  rays: ShotRay[];
+}
+
+/** Melee reach beyond `attackRange`, so a lunge isn't wasted by a pixel. */
+export const MELEE_FORGIVENESS = 0.2;
+
+/** Locks the aim direction at wind-up start so moving during the telegraph dodges the shot. */
+export function lockAim(enemy: Enemy, player: PlayerTarget): void {
+  const s = enemy.state;
+  const dx = player.x - s.x;
+  const dz = player.z - s.z;
+  const len = Math.hypot(dx, dz) || 1;
+  s.aimX = dx / len;
+  s.aimZ = dz / len;
+}
+
+/** Resolves an attack when its wind-up completes. Ranged = spread ray vs walls and player; melee = reach check. */
+export function resolveAttack(enemy: Enemy, player: PlayerTarget, walls: readonly AABB[], rng: Rng): AttackResult {
+  const s = enemy.state;
+  const def = s.def;
+  if (!player.alive) return {hit: false, damage: 0, rays: []};
+
+  if (def.style === 'melee') {
+    const dist = Math.hypot(player.x - s.x, player.z - s.z);
+    const inReach = dist <= def.attackRange + MELEE_FORGIVENESS;
+    return {hit: inReach, damage: inReach ? def.damage : 0, rays: []};
+  }
+
+  const base = Math.atan2(s.aimX, s.aimZ);
+  const a = base + (rng() * 2 - 1) * ((def.spread * Math.PI) / 180);
+  const dirX = Math.sin(a);
+  const dirZ = Math.cos(a);
+  const range = def.attackRange * 1.5;
+  const result = castRay(s.x, s.z, dirX, dirZ, range, [{id: 'player', x: player.x, z: player.z, radius: player.radius}], walls);
+  const hit = result.kind === 'actor';
+  return {
+    hit,
+    damage: hit ? def.damage : 0,
+    rays: [{endX: result.x, endZ: result.z, hit: result.kind}],
+  };
+}

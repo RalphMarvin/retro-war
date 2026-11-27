@@ -1,0 +1,56 @@
+import type {Combatant} from '../combat/CombatService';
+import type {EnemyDefinition} from './EnemyDefinition';
+import {EnemyHealth} from './EnemyHealth';
+import {EnemyAIState, EnemyState} from './EnemyState';
+
+/** One enemy: data (`state`), vitals and a `Combatant` face for shots. No rendering, no AI logic. */
+export class Enemy implements Combatant {
+  readonly state: EnemyState;
+  readonly vitals: EnemyHealth;
+
+  constructor(
+    readonly id: string,
+    readonly def: EnemyDefinition,
+    x: number,
+    z: number,
+  ) {
+    this.state = new EnemyState(def, x, z);
+    this.vitals = new EnemyHealth(def.maxHealth, def.armor);
+  }
+
+  get x(): number {
+    return this.state.x;
+  }
+
+  get z(): number {
+    return this.state.z;
+  }
+
+  get radius(): number {
+    return this.def.radius;
+  }
+
+  get health(): number {
+    return this.vitals.health;
+  }
+
+  get maxHealth(): number {
+    return this.vitals.maxHealth;
+  }
+
+  get armor(): number {
+    return this.vitals.armor;
+  }
+
+  get alive(): boolean {
+    return this.vitals.alive;
+  }
+
+  get aiState(): EnemyAIState {
+    return this.state.ai;
+  }
+
+  applyDamage(amount: number): void {
+    this.vitals.applyDamage(amount);
+  }
+}

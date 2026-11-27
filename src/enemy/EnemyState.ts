@@ -1,0 +1,47 @@
+import type {EnemyDefinition} from './EnemyDefinition';
+
+export enum EnemyAIState {
+  Idle = 'idle',
+  Detecting = 'detecting',
+  Chasing = 'chasing',
+  Attacking = 'attacking',
+  Recovering = 'recovering',
+  Dead = 'dead',
+}
+
+/** What the enemy currently perceives; refreshed at the throttled AI rate. */
+export interface Senses {
+  distance: number;
+  lineOfSight: boolean;
+  /** Player is within detection radius and visible. */
+  detected: boolean;
+}
+
+/** Mutable runtime data for one enemy. Pure data, shared by AI, view and session. */
+export class EnemyState {
+  ai = EnemyAIState.Idle;
+  /** Seconds in the current AI state. */
+  stateTime = 0;
+  /** Seconds until the next attack may start. */
+  cooldown = 0;
+  /** Seconds since the player was last seen. */
+  unseenFor = 0;
+  /** Heading in radians (atan2(x, z)), same convention as the player's yaw. */
+  facing = 0;
+  /** Which way to slide around obstacles / strafe: +1 or -1. */
+  avoidSign: 1 | -1 = 1;
+  senses: Senses = {distance: Infinity, lineOfSight: false, detected: false};
+  /** Time left on the throttled sensing timer. */
+  senseTimer = 0;
+  /** Unit aim direction locked at the start of an attack wind-up. */
+  aimX = 0;
+  aimZ = 1;
+  /** 0..1 progress through the attack wind-up (for the telegraph visual). */
+  telegraph = 0;
+
+  constructor(
+    readonly def: EnemyDefinition,
+    public x: number,
+    public z: number,
+  ) {}
+}

@@ -1,0 +1,16 @@
+{
+  "id": "assaultRifle",
+  "displayName": "Assault Rifle",
+  "baseDamage": 14,
+  "fireRate": 9,
+  "automatic": true,
+  "magazineSize": 30,
+  "reloadDuration": 2,
+  "switchDuration": 0.5,
+  "effectiveRange": 18,
+  "spread": 3,
+  "projectileSpeed": 80,
+  "projectilesPerShot": 1,
+  "crit": {"chance": 0.08, "multiplier": 1.75},
+  "unlock": {"type": "level", "value": 3}
+}
