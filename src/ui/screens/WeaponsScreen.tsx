@@ -1,6 +1,7 @@
 import {isWeaponUnlocked, activeLoadoutIds, toggleLoadout} from '../../combat/Loadout';
 import {WEAPON_CATALOG} from '../../combat/WeaponCatalog';
 import type {SaveService} from '../../save/SaveService';
+import {Badge, GameButton, Panel} from '../components';
 import {useSave} from '../useSave';
 import {MenuLayout, PlayerStats} from './MenuLayout';
 
@@ -9,8 +10,10 @@ export function WeaponsScreen({save, onBack}: {save: SaveService; onBack: () => 
   const level = save.progress.level;
   const equipped = activeLoadoutIds(level, save.settings.loadout);
   return (
-    <MenuLayout title="Weapons" onBack={onBack} right={<PlayerStats level={level} currency={save.progress.currency} />}>
-      <p className="mb-3 text-xs text-white/60">Choose the weapons you carry into a mission. At least one must stay equipped.</p>
+    <MenuLayout title="Armory" onBack={onBack} right={<PlayerStats level={level} currency={save.progress.currency} />}>
+      <p className="mb-3 font-mono text-xs uppercase tracking-wider text-ink-muted">
+        Select active combat loadout. Minimum one weapon required.
+      </p>
       <div className="grid gap-3 sm:grid-cols-3">
         {WEAPON_CATALOG.map((w) => {
           const unlocked = isWeaponUnlocked(w, level);
@@ -24,29 +27,35 @@ export function WeaponsScreen({save, onBack}: {save: SaveService; onBack: () => 
             ['Spread', `${w.spread}°`],
           ];
           return (
-            <section key={w.id} className={`flex flex-col gap-2 rounded-lg border p-3 ${on ? 'border-emerald-400/60 bg-emerald-500/10' : 'border-white/10 bg-white/5'} ${unlocked ? '' : 'opacity-60'}`}>
-              <div className="flex items-center justify-between">
-                <h2 className="text-lg font-bold">{w.displayName}</h2>
-                <span className={`rounded px-2 py-0.5 text-xs font-bold uppercase ${unlocked ? 'bg-emerald-500/30 text-emerald-200' : 'bg-white/10 text-white/50'}`}>
-                  {unlocked ? 'Unlocked' : `Level ${w.unlock.type === 'level' ? w.unlock.value : 1}`}
-                </span>
+            <Panel
+              key={w.id}
+              accent={on ? 'amber' : 'none'}
+              className={`flex flex-col gap-2.5 p-3.5 ${unlocked ? '' : 'opacity-55'}`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-display text-lg font-bold uppercase tracking-wider text-ink">{w.displayName}</h2>
+                <Badge tone={unlocked ? (on ? 'amber' : 'success') : 'neutral'}>
+                  {unlocked ? (on ? 'Equipped' : 'Unlocked') : `LVL ${w.unlock.type === 'level' ? w.unlock.value : 1}`}
+                </Badge>
               </div>
-              <dl className="grid grid-cols-[auto_1fr] gap-x-3 font-mono text-xs">
+              <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 font-mono text-xs">
                 {stats.map(([k, v]) => (
                   <div key={k} className="contents">
-                    <dt className="text-white/60">{k}</dt>
-                    <dd className="text-right tabular-nums">{v}</dd>
+                    <dt className="uppercase text-ink-muted">{k}</dt>
+                    <dd className="text-right tabular-nums text-ink">{v}</dd>
                   </div>
                 ))}
               </dl>
-              <button
-                className="mt-1 rounded bg-emerald-500 px-3 py-2 text-sm font-bold text-black disabled:bg-white/10 disabled:text-white/40"
+              <GameButton
+                variant={on ? 'primary' : 'secondary'}
+                size="sm"
+                className="mt-auto"
                 disabled={!unlocked || (on && equipped.length === 1)}
                 onClick={() => save.updateSettings({loadout: toggleLoadout(level, save.settings.loadout, w.id)})}
               >
                 {!unlocked ? 'Locked' : on ? 'Equipped' : 'Equip'}
-              </button>
-            </section>
+              </GameButton>
+            </Panel>
           );
         })}
       </div>

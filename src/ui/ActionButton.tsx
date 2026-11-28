@@ -23,9 +23,9 @@ export function ActionButton({label, className = '', style, onPress, onRelease}:
   return (
     <div
       role="button"
-      className={`flex items-center justify-center rounded-full border-2 font-bold select-none touch-none ${
-        down ? 'bg-white/40 scale-95' : 'bg-white/15'
-      } border-white/50 text-white ${className}`}
+      className={`flex items-center justify-center rounded-full border-2 font-display font-bold uppercase tracking-wider select-none touch-none transition-transform duration-100 ${
+        down ? 'scale-95 border-accent-bright bg-accent/35 shadow-glow-accent' : 'border-white/35 bg-panel/65'
+      } text-ink ${className}`}
       style={style}
       onPointerDown={(e) => {
         if (pointerId.current !== null) return;

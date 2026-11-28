@@ -1,6 +1,7 @@
 import {useState} from 'react';
 import {BUTTON_IDS, BUTTON_OFFSET_LIMIT, type ButtonId, SETTING_RANGES, defaultSettings} from '../../save/GameSettings';
 import type {SaveService} from '../../save/SaveService';
+import {GameButton, Panel, Slider} from '../components';
 import {useSave} from '../useSave';
 
 const BUTTON_LABEL: Record<ButtonId, string> = {fire: 'Fire', reload: 'Reload', swap: 'Switch weapon', ability1: 'Ability 1', ability2: 'Ability 2', pause: 'Pause'};
@@ -25,79 +26,93 @@ export function SettingsPanel({save}: {save: SaveService}) {
     save.updateSettings({buttonPositions: {...s.buttonPositions, [selected]: {x: offset.x + dx, y: offset.y + dy}}});
 
   return (
-    <div className="flex flex-col gap-4 text-white">
+    <div className="flex flex-col gap-4 text-ink">
       <div className="grid gap-3 sm:grid-cols-2">
         {SLIDERS.map(({key, label, format}) => {
           const r = SETTING_RANGES[key];
           return (
-            <label key={key} className="flex flex-col gap-1 text-sm">
-              <span className="flex justify-between">
-                <span>{label}</span>
-                <span className="font-mono tabular-nums text-white/70">{format(s[key])}</span>
-              </span>
-              <input
-                type="range"
-                className="touch-pan-x"
-                min={r.min}
-                max={r.max}
-                step={0.05}
-                value={s[key]}
-                onChange={(e) => save.updateSettings({[key]: Number(e.target.value)})}
-              />
-            </label>
+            <Slider
+              key={key}
+              label={label}
+              min={r.min}
+              max={r.max}
+              step={0.05}
+              value={s[key]}
+              displayValue={format(s[key])}
+              onChange={(val) => save.updateSettings({[key]: val})}
+            />
           );
         })}
       </div>
 
-      <section className="rounded-lg border border-white/10 p-3">
-        <h3 className="mb-2 text-sm font-bold uppercase tracking-wider">Button layout</h3>
+      <Panel className="p-3.5">
+        <h3 className="mb-2.5 font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent">HUD Button Calibration</h3>
         <div className="flex flex-wrap gap-1.5">
           {BUTTON_IDS.map((id) => (
-            <button key={id} className={`rounded px-2 py-1 text-xs font-bold ${id === selected ? 'bg-emerald-500 text-black' : 'bg-white/10'}`} onClick={() => setSelected(id)}>
+            <GameButton
+              key={id}
+              variant={id === selected ? 'primary' : 'secondary'}
+              size="sm"
+              onClick={() => setSelected(id)}
+            >
               {BUTTON_LABEL[id]}
-            </button>
+            </GameButton>
           ))}
         </div>
         <div className="mt-3 flex items-center gap-4">
           <div className="grid grid-cols-3 gap-1">
             {[
-              ['', null, ''],
-              ['▲', [0, -NUDGE], ''],
-              ['', null, ''],
-              ['◀', [-NUDGE, 0], ''],
-              ['', null, ''],
-              ['▶', [NUDGE, 0], ''],
-              ['', null, ''],
-              ['▼', [0, NUDGE], ''],
-              ['', null, ''],
+              ['', null],
+              ['▲', [0, -NUDGE]],
+              ['', null],
+              ['◀', [-NUDGE, 0]],
+              ['', null],
+              ['▶', [NUDGE, 0]],
+              ['', null],
+              ['▼', [0, NUDGE]],
+              ['', null],
             ].map(([label, delta], i) =>
               delta ? (
-                <button key={i} className="h-9 w-9 rounded bg-white/10 font-bold" aria-label={`Move ${BUTTON_LABEL[selected]}`} onClick={() => moveButton((delta as number[])[0], (delta as number[])[1])}>
+                <GameButton
+                  key={i}
+                  variant="secondary"
+                  size="sm"
+                  className="h-9 w-9 justify-center px-0"
+                  aria-label={`Move ${BUTTON_LABEL[selected]}`}
+                  onClick={() => moveButton((delta as number[])[0], (delta as number[])[1])}
+                >
                   {label as string}
-                </button>
+                </GameButton>
               ) : (
                 <span key={i} />
               ),
             )}
           </div>
-          <div className="font-mono text-xs text-white/70">
-            <div>
-              {BUTTON_LABEL[selected]}: x {offset.x.toFixed(2)}, y {offset.y.toFixed(2)}
+          <div className="font-mono text-xs text-ink-muted">
+            <div className="text-ink">
+              {BUTTON_LABEL[selected]}: <span className="text-accent-bright">x {offset.x.toFixed(2)}, y {offset.y.toFixed(2)}</span>
             </div>
-            <div className="text-white/40">limit ±{BUTTON_OFFSET_LIMIT}</div>
-            <button
-              className="mt-2 rounded bg-white/10 px-2 py-1 font-bold text-white"
+            <div className="text-[10px] uppercase tracking-wider opacity-60">limit ±{BUTTON_OFFSET_LIMIT}</div>
+            <GameButton
+              variant="secondary"
+              size="sm"
+              className="mt-2"
               onClick={() => save.updateSettings({buttonPositions: {...s.buttonPositions, [selected]: {x: 0, y: 0}}})}
             >
               Reset button
-            </button>
+            </GameButton>
           </div>
         </div>
-      </section>
+      </Panel>
 
-      <button className="self-start rounded bg-white/10 px-3 py-2 text-sm font-bold" onClick={() => save.updateSettings({...defaultSettings(), loadout: s.loadout})}>
+      <GameButton
+        variant="danger"
+        size="sm"
+        className="self-start"
+        onClick={() => save.updateSettings({...defaultSettings(), loadout: s.loadout})}
+      >
         Reset all settings
-      </button>
+      </GameButton>
     </div>
   );
 }

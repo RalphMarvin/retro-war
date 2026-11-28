@@ -1,14 +1,15 @@
 import {campaignMissions} from '../../mission/MissionInfo';
 import {type MissionStatus, missionStatus} from '../../mission/MissionUnlocks';
 import type {SaveService} from '../../save/SaveService';
+import {Badge, type BadgeTone, GameButton, Panel} from '../components';
 import {useSave} from '../useSave';
 import {MenuLayout, PlayerStats} from './MenuLayout';
 
 const STATUS_LABEL: Record<MissionStatus, string> = {locked: 'Locked', available: 'Unlocked', completed: 'Completed'};
-const STATUS_STYLE: Record<MissionStatus, string> = {
-  locked: 'bg-white/10 text-white/50',
-  available: 'bg-sky-500/30 text-sky-200',
-  completed: 'bg-emerald-500/30 text-emerald-200',
+const STATUS_TONE: Record<MissionStatus, BadgeTone> = {
+  locked: 'neutral',
+  available: 'shield',
+  completed: 'success',
 };
 
 interface MissionSelectScreenProps {
@@ -27,22 +28,27 @@ export function MissionSelectScreen({save, onStart, onBack}: MissionSelectScreen
           const status = missionStatus(m.id, completed);
           const locked = status === 'locked';
           return (
-            <section key={m.id} className={`flex flex-col gap-2 rounded-lg border border-white/10 bg-white/5 p-3 ${locked ? 'opacity-60' : ''}`}>
-              <div className="font-mono text-xs uppercase text-white/60">Mission {m.number}</div>
-              <h2 className="text-lg font-bold">{m.name}</h2>
-              <div className="flex flex-wrap gap-2 text-xs font-bold uppercase">
-                <span className="rounded bg-amber-500/30 px-2 py-0.5 text-amber-200">{m.difficulty}</span>
-                <span className={`rounded px-2 py-0.5 ${STATUS_STYLE[status]}`}>{STATUS_LABEL[status]}</span>
+            <Panel
+              key={m.id}
+              accent={status === 'available' ? 'amber' : 'none'}
+              className={`flex flex-col gap-2.5 p-3.5 ${locked ? 'opacity-55' : ''}`}
+            >
+              <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-accent">OP // 0{m.number}</div>
+              <h2 className="font-display text-lg font-bold uppercase tracking-wider text-ink">{m.name}</h2>
+              <div className="flex flex-wrap gap-1.5">
+                <Badge tone="amber">{m.difficulty}</Badge>
+                <Badge tone={STATUS_TONE[status]}>{STATUS_LABEL[status]}</Badge>
               </div>
-              <p className="flex-1 text-sm text-white/70">{m.description}</p>
-              <button
-                className="rounded bg-emerald-500 px-4 py-2 font-bold text-black disabled:bg-white/10 disabled:text-white/40"
+              <p className="flex-1 text-xs leading-relaxed text-ink-muted">{m.description}</p>
+              <GameButton
+                variant={locked ? 'secondary' : 'primary'}
+                size="sm"
                 disabled={locked}
                 onClick={() => onStart(m.id)}
               >
-                {status === 'completed' ? 'Replay mission' : locked ? 'Locked' : 'Start mission'}
-              </button>
-            </section>
+                {status === 'completed' ? 'Replay mission' : locked ? 'Locked' : 'Deploy'}
+              </GameButton>
+            </Panel>
           );
         })}
       </div>

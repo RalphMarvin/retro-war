@@ -26,6 +26,12 @@ function sameJson<T>(a: T, b: T): boolean {
   return a === b || JSON.stringify(a) === JSON.stringify(b);
 }
 
+export interface KillFeedEntry {
+  id: number;
+  label: string;
+  boss?: boolean;
+}
+
 export function GameplayScreen({save, missionId, suspended, onRuntimeState, onContinue, onUpgrades, onExit}: GameplayScreenProps) {
   useSave(save);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -35,6 +41,9 @@ export function GameplayScreen({save, missionId, suspended, onRuntimeState, onCo
   const [error, setError] = useState<string | null>(null);
   const [runId, setRunId] = useState(0);
   const [hitFlash, setHitFlash] = useState(0);
+  const [hitMarker, setHitMarker] = useState<{id: number; crit: boolean} | null>(null);
+  const [killFeed, setKillFeed] = useState<KillFeedEntry[]>([]);
+  const [elapsed, setElapsed] = useState(0);
   const [showSettings, setShowSettings] = useState(false);
 
   useEffect(() => {
@@ -57,8 +66,21 @@ export function GameplayScreen({save, missionId, suspended, onRuntimeState, onCo
       setError((e as Error).message);
       return;
     }
+    let nextFeedId = 1;
+    let nextMarkerId = 1;
     const offState = s.runtime.events.on('stateChanged', ({to}) => setState(to));
     const offHit = s.runtime.events.on('playerDamaged', () => setHitFlash((n) => n + 1));
+    const offDmg = s.runtime.events.on('damageApplied', ({critical}) => {
+      setHitMarker({id: nextMarkerId++, crit: critical});
+    });
+    const offKill = s.runtime.events.on('enemyDefeated', ({enemyType, boss}) => {
+      const entryId = nextFeedId++;
+      const label = boss ? `BOSS ELIMINATED // ${enemyType}` : `${enemyType.toUpperCase()} NEUTRALIZED`;
+      setKillFeed((prev) => [{id: entryId, label, boss}, ...prev].slice(0, 4));
+      window.setTimeout(() => {
+        setKillFeed((prev) => prev.filter((item) => item.id !== entryId));
+      }, 3500);
+    });
 
     const fit = () => {
       const {clientWidth, clientHeight} = container;
@@ -73,7 +95,8 @@ export function GameplayScreen({save, missionId, suspended, onRuntimeState, onCo
     setState(s.runtime.state);
 
     const poll = window.setInterval(() => {
-      const {player, combat, mission} = s.snapshot;
+      const {player, combat, mission, elapsed: time} = s.snapshot;
+      setElapsed(Math.floor(time));
       const next: HudData = {
         health: {hp: player.health, max: player.maxHealth},
         armor: player.armor,
@@ -90,6 +113,8 @@ export function GameplayScreen({save, missionId, suspended, onRuntimeState, onCo
       observer.disconnect();
       offState();
       offHit();
+      offDmg();
+      offKill();
       s.dispose();
       canvas.remove();
       setSession(null);
@@ -111,6 +136,9 @@ export function GameplayScreen({save, missionId, suspended, onRuntimeState, onCo
   // A restart rebuilds the session from saved progress, so nothing from the failed run carries over.
   const restart = () => {
     setHitFlash(0);
+    setHitMarker(null);
+    setKillFeed([]);
+    setElapsed(0);
     setHud(EMPTY_HUD);
     setState(GameState.Boot);
     setShowSettings(false);
@@ -124,9 +152,9 @@ export function GameplayScreen({save, missionId, suspended, onRuntimeState, onCo
 
   if (error) {
     return (
-      <div className="flex h-full w-full flex-col items-center justify-center gap-4 bg-slate-950 p-6">
-        <pre className="max-w-full whitespace-pre-wrap font-mono text-sm text-red-300">{error}</pre>
-        <button className="rounded bg-white/10 px-4 py-2 font-bold text-white" onClick={onExit}>
+      <div className="flex h-full w-full flex-col items-center justify-center gap-4 bg-void p-6">
+        <pre className="max-w-full whitespace-pre-wrap border border-danger/50 bg-panel p-4 font-mono text-sm text-danger-bright clip-corner">{error}</pre>
+        <button className="border border-white/20 bg-panel px-4 py-2 font-display font-bold uppercase tracking-wider text-ink clip-corner-sm" onClick={onExit}>
           Back to menu
         </button>
       </div>
@@ -134,10 +162,19 @@ export function GameplayScreen({save, missionId, suspended, onRuntimeState, onCo
   }
 
   return (
-    <div ref={containerRef} className="relative h-full w-full overflow-hidden bg-slate-950" onPointerDown={() => session?.unlockAudio()}>
-      {session && !dead && !won && <Hud session={session} settings={save.settings} data={hud} onPause={() => session.runtime.pause()} />}
-
-      {hitFlash > 0 && !dead && <div key={hitFlash} className="pointer-events-none absolute inset-0 animate-[fadeOut_0.4s_ease-out_forwards] bg-red-600/30" />}
+    <div ref={containerRef} className="relative h-full w-full overflow-hidden bg-void" onPointerDown={() => session?.unlockAudio()}>
+      {session && !dead && !won && (
+        <Hud
+          session={session}
+          settings={save.settings}
+          data={hud}
+          elapsed={elapsed}
+          hitFlash={hitFlash}
+          hitMarker={hitMarker}
+          killFeed={killFeed}
+          onPause={() => session.runtime.pause()}
+        />
+      )}
 
       {(dead || won) && session && (
         <ResultsScreen

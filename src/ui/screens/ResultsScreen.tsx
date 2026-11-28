@@ -3,6 +3,7 @@ import type {MissionResults} from '../../mission/MissionRuntime';
 import {levelProgress, xpToNextLevel} from '../../progression/Leveling';
 import type {MissionPayout} from '../../progression/MissionProgressTracker';
 import type {PlayerProgress} from '../../progression/PlayerProgress';
+import {Badge, GameButton, Panel, StatBar, useMenuNavigation} from '../components';
 
 function formatTime(seconds: number): string {
   const s = Math.round(seconds);
@@ -25,67 +26,88 @@ export function ResultsScreen({missionId, results, payout, progress, onContinue,
   const ok = results.status === 'completed';
   const rows: [string, string][] = [
     ['XP earned', `+${ok ? (payout?.experience ?? 0) : 0}`],
-    ['Currency earned', `+${ok ? (payout?.currency ?? 0) : 0}`],
-    ['Enemies defeated', String(results.enemiesDefeated)],
+    ['Credits earned', `+${ok ? (payout?.currency ?? 0) : 0}`],
+    ['Hostiles neutralized', String(results.enemiesDefeated)],
     ['Mission time', formatTime(results.timeSeconds)],
   ];
   const toNext = xpToNextLevel(progress.experience);
   const newMission = ok && payout && !payout.replay ? missionUnlockedBy(missionId) : null;
   const unlocked = [...(newMission ? [`Mission: ${missionName(newMission)}`] : []), ...(payout?.unlocks.map((u) => `${u.type}: ${u.id}`) ?? [])];
 
+  const actions: {label: string; action: () => void; primary?: boolean}[] = [
+    ...(ok ? [{label: 'Continue', action: onContinue, primary: true}] : []),
+    {label: ok ? 'Replay' : 'Restart', action: onReplay, primary: !ok},
+    {label: 'Upgrades', action: onUpgrades},
+    {label: 'Menu', action: onMenu},
+  ];
+  const {bindItem} = useMenuNavigation({
+    count: actions.length,
+    onSelect: (i) => actions[i]?.action(),
+    onBack: onMenu,
+  });
+
   return (
-    <div className="scrollable absolute inset-0 z-20 flex flex-col items-center gap-2 bg-black/85 px-4 py-3 text-white">
-      <div className="font-mono text-xs uppercase tracking-widest text-white/60">{results.missionName}</div>
-      <div className={`font-mono text-3xl font-bold uppercase tracking-widest ${ok ? 'text-emerald-400' : 'text-red-400'}`}>
-        {ok ? 'Mission complete' : 'Mission failed'}
-      </div>
-      {!ok && <div className="text-xs text-white/60">No rewards on failure. Your weapons and progress are safe.</div>}
-      <dl className="grid grid-cols-[auto_auto] gap-x-6 gap-y-1 font-mono text-sm">
-        {rows.map(([k, v]) => (
-          <div key={k} className="contents">
-            <dt className="text-white/60">{k}</dt>
-            <dd className="text-right tabular-nums">{v}</dd>
+    <div className="scrollable absolute inset-0 z-20 flex items-center justify-center bg-void/90 p-4 text-ink backdrop-blur-xs">
+      <div aria-hidden="true" className="bg-scanlines pointer-events-none absolute inset-0 opacity-50" />
+      <Panel accent={ok ? 'amber' : 'danger'} className="relative z-10 flex w-full max-w-md animate-panel-in flex-col items-center gap-3 p-5">
+        <div className="font-mono text-[10px] uppercase tracking-[0.25em] text-ink-muted">{results.missionName}</div>
+        <h2
+          className={`font-display text-3xl font-bold uppercase tracking-[0.22em] ${
+            ok ? 'text-accent-bright text-glow-accent' : 'text-danger-bright text-glow-danger'
+          }`}
+        >
+          {ok ? 'Mission Complete' : 'Mission Failed'}
+        </h2>
+        {!ok && <div className="font-mono text-xs text-ink-muted">No rewards banked. Loadout & progress preserved.</div>}
+
+        <dl className="grid w-full grid-cols-[1fr_auto] gap-x-6 gap-y-1 border-y border-white/15 py-2.5 font-mono text-xs">
+          {rows.map(([k, v]) => (
+            <div key={k} className="contents">
+              <dt className="uppercase text-ink-muted">{k}</dt>
+              <dd className="text-right font-bold tabular-nums text-ink">{v}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <StatBar
+          className="w-full"
+          label={`Clearance LVL ${progress.level}`}
+          value={levelProgress(progress.experience) * 100}
+          max={100}
+          segments={10}
+          tone="amber"
+          displayValue={toNext > 0 ? `${toNext} XP TO NEXT` : 'MAX'}
+        />
+
+        {payout?.levelUp && (
+          <Badge tone="amber">
+            LEVEL UP // {payout.levelBefore} → {payout.levelAfter}
+          </Badge>
+        )}
+
+        {unlocked.length > 0 && (
+          <div className="w-full border border-accent/35 bg-accent/10 p-2 text-center font-mono text-xs text-accent-bright clip-corner-sm">
+            <div className="text-[10px] uppercase tracking-[0.2em] text-ink-muted">Unlocked</div>
+            {unlocked.map((u) => (
+              <div key={u}>{u}</div>
+            ))}
           </div>
-        ))}
-      </dl>
-      <div className="w-56 font-mono text-xs">
-        <div className="flex justify-between">
-          <span>Level {progress.level}</span>
-          <span className="text-white/60">{toNext > 0 ? `${toNext} XP to next` : 'MAX'}</span>
-        </div>
-        <div className="mt-1 h-1.5 overflow-hidden rounded bg-white/20">
-          <div className="h-full bg-amber-400" style={{width: `${levelProgress(progress.experience) * 100}%`}} />
-        </div>
-      </div>
-      {payout?.levelUp && (
-        <div className="font-mono text-sm font-bold text-amber-300">
-          LEVEL UP! {payout.levelBefore} → {payout.levelAfter}
-        </div>
-      )}
-      {unlocked.length > 0 && (
-        <div className="text-center font-mono text-xs text-amber-300">
-          <div className="uppercase text-white/60">Newly unlocked</div>
-          {unlocked.map((u) => (
-            <div key={u}>{u}</div>
+        )}
+
+        <div className="mt-1 flex w-full flex-wrap justify-center gap-2">
+          {actions.map((item, idx) => (
+            <GameButton
+              key={item.label}
+              variant={item.primary ? 'primary' : 'secondary'}
+              size="sm"
+              onClick={item.action}
+              {...bindItem(idx)}
+            >
+              {item.label}
+            </GameButton>
           ))}
         </div>
-      )}
-      <div className="mt-2 flex flex-wrap justify-center gap-2">
-        {ok && (
-          <button className="rounded-lg bg-emerald-500 px-6 py-2.5 font-bold text-black" onClick={onContinue}>
-            CONTINUE
-          </button>
-        )}
-        <button className={`rounded-lg px-6 py-2.5 font-bold ${ok ? 'bg-white/10' : 'bg-emerald-500 text-black'}`} onClick={onReplay}>
-          {ok ? 'REPLAY' : 'RESTART'}
-        </button>
-        <button className="rounded-lg bg-white/10 px-6 py-2.5 font-bold" onClick={onUpgrades}>
-          UPGRADES
-        </button>
-        <button className="rounded-lg bg-white/10 px-6 py-2.5 font-bold" onClick={onMenu}>
-          MENU
-        </button>
-      </div>
+      </Panel>
     </div>
   );
 }

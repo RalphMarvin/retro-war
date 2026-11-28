@@ -6,7 +6,7 @@ export function FireButton({input, style}: {input: InputStore; style?: CSSProper
   return (
     <ActionButton
       label="FIRE"
-      className="absolute right-6 bottom-5 h-20 w-20 bg-red-500/30 border-red-400 text-sm"
+      className="absolute right-6 bottom-5 h-20 w-20 border-danger/80 bg-danger/25 text-sm shadow-glow-danger"
       style={style}
       onPress={() => input.setFire(true)}
       onRelease={() => input.setFire(false)}

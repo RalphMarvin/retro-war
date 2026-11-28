@@ -1,3 +1,5 @@
+import {GameButton, Modal, useMenuNavigation} from '../components';
+
 interface PauseMenuProps {
   onResume: () => void;
   onRestart: () => void;
@@ -6,20 +8,35 @@ interface PauseMenuProps {
 }
 
 export function PauseMenu({onResume, onRestart, onSettings, onExit}: PauseMenuProps) {
-  const items: [string, () => void, boolean?][] = [
-    ['Resume', onResume, true],
-    ['Restart mission', onRestart],
-    ['Settings', onSettings],
-    ['Exit to main menu', onExit],
+  const items: {label: string; code: string; action: () => void; variant: 'primary' | 'secondary' | 'danger'}[] = [
+    {label: 'Resume', code: '01', action: onResume, variant: 'primary'},
+    {label: 'Restart mission', code: '02', action: onRestart, variant: 'secondary'},
+    {label: 'Settings', code: '03', action: onSettings, variant: 'secondary'},
+    {label: 'Abort to menu', code: '04', action: onExit, variant: 'danger'},
   ];
+
+  const {bindItem} = useMenuNavigation({
+    count: items.length,
+    onSelect: (i) => items[i]?.action(),
+    onBack: onResume,
+  });
+
   return (
-    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-black/70 text-white">
-      <div className="mb-1 font-mono text-2xl font-bold uppercase tracking-widest">Paused</div>
-      {items.map(([label, action, primary]) => (
-        <button key={label} className={`w-64 rounded-lg px-6 py-2.5 text-lg font-bold ${primary ? 'bg-emerald-500 text-black' : 'bg-white/10'}`} onClick={action}>
-          {label}
-        </button>
-      ))}
-    </div>
+    <Modal title="Mission Paused" subtitle="System Standby // Esc to Resume" onClose={onResume}>
+      <nav aria-label="Pause menu" className="flex flex-col gap-2">
+        {items.map((item, idx) => (
+          <GameButton
+            key={item.label}
+            variant={item.variant}
+            size="md"
+            prefix={item.code}
+            onClick={item.action}
+            {...bindItem(idx)}
+          >
+            {item.label}
+          </GameButton>
+        ))}
+      </nav>
+    </Modal>
   );
 }

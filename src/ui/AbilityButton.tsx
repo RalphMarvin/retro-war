@@ -18,8 +18,8 @@ export function AbilityButton({slot, className = '', style, onPress}: AbilityBut
   return (
     <div className={className} style={style}>
       <ActionButton
-        label={<span className="text-xs">{slot.id ? (SHORT[slot.id] ?? slot.name.slice(0, 3).toUpperCase()) : '-'}</span>}
-        className={`h-full w-full overflow-hidden ${active ? 'border-sky-300 bg-sky-400/40' : ''} ${cooling || slot.state === 'empty' ? 'opacity-60' : ''}`}
+        label={<span className="font-mono text-xs">{slot.id ? (SHORT[slot.id] ?? slot.name.slice(0, 3).toUpperCase()) : '-'}</span>}
+        className={`h-full w-full overflow-hidden ${active ? 'border-shield bg-shield/35 shadow-glow-shield' : ''} ${cooling || slot.state === 'empty' ? 'opacity-60' : ''}`}
         onPress={onPress}
       />
       {cooling && (

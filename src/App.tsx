@@ -29,9 +29,12 @@ function useMedia(query: string): boolean {
 
 function Message({title, body}: {title: string; body: string}) {
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-3 bg-slate-950 p-8 text-center text-white">
-      <h1 className="text-2xl font-bold tracking-wide">{title}</h1>
-      <p className="max-w-sm text-slate-300">{body}</p>
+    <div className="relative flex h-full flex-col items-center justify-center gap-3 overflow-hidden bg-void p-8 text-center text-ink">
+      <div className="bg-scanlines pointer-events-none absolute inset-0 opacity-50" />
+      <div className="relative z-10 border border-accent/40 bg-panel/90 px-8 py-6 clip-corner shadow-glow-accent">
+        <h1 className="font-display text-2xl font-bold uppercase tracking-[0.25em] text-accent-bright text-glow-accent">{title}</h1>
+        <p className="mt-2 max-w-sm font-mono text-xs uppercase tracking-[0.14em] text-ink-muted">{body}</p>
+      </div>
     </div>
   );
 }
