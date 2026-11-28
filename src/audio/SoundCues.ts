@@ -26,6 +26,8 @@ export type CueName =
   | 'pickup'
   | 'objective'
   | 'bossWarning'
+  | 'aimLock'
+  | 'aimSwitch'
   | 'missionComplete'
   | 'missionFail';
 
@@ -57,6 +59,8 @@ export const CUES: Readonly<Record<CueName, readonly Tone[]>> = {
     {freq: 180, to: 140, dur: 0.35, type: 'sawtooth', gain: 0.1},
     {freq: 180, to: 140, dur: 0.35, type: 'sawtooth', gain: 0.1, delay: 0.45},
   ],
+  aimLock: [{freq: 760, to: 980, dur: 0.09, type: 'sine', gain: 0.055}],
+  aimSwitch: [{freq: 540, to: 720, dur: 0.07, type: 'square', gain: 0.04}],
   missionComplete: arpeggio([523, 659, 784, 1047, 1319], 0.12, 0.28, 'triangle', 0.13),
   missionFail: arpeggio([392, 349, 311, 233], 0.2, 0.4, 'sawtooth', 0.1),
 };

@@ -64,18 +64,21 @@ export const GameConfig = {
     /** Perception rate for enemy AI; movement and timers still run every fixed step. */
     aiTickHz: 10,
   },
-  // Placeholder aim-assist tuning. Strength 0 disables it entirely.
-  aimAssist: {
-    strength: 0.6,
+  autoAim: {
+    /** Maximum lock distance in world units. */
     range: 14,
-    coneDeg: 18,
-    stickyConeDeg: 28,
-    switchMargin: 0.2,
-    /** Extra preference (0..1) for low-health targets; 0 ignores health. */
-    healthPriority: 0.1,
-    /** Stick turning faster than this (rad/s) counts as a deliberate override. */
-    overrideRate: 6,
-    overrideRecovery: 0.25,
+    /** Full forward-view cone in degrees. */
+    coneDeg: 120,
+    /** Maximum steering speed in radians per second. */
+    turnSpeed: 5.5,
+    /** Angular error at which the target is considered fully locked. */
+    lockToleranceDeg: 3,
+    /** Delay after losing a target before another can be acquired. */
+    retargetDelay: 0.08,
+    /** Anti-flicker delay applied when changing target identity. */
+    switchCooldown: 0.1,
+    /** Small score bonus for enemies currently attacking the player. */
+    threatWeight: 0.04,
   },
 } as const;
 

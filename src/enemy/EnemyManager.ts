@@ -31,6 +31,7 @@ interface Entry {
 /** Owns every enemy and its AI: spawning, per-step updates, attack resolution and separation. */
 export class EnemyManager {
   private entries: Entry[] = [];
+  private enemyList: Enemy[] = [];
   private serial = 0;
 
   constructor(
@@ -43,7 +44,7 @@ export class EnemyManager {
   ) {}
 
   get enemies(): readonly Enemy[] {
-    return this.entries.map((e) => e.enemy);
+    return this.enemyList;
   }
 
   spawn(specs: readonly EnemySpawn[]): void {
@@ -51,6 +52,7 @@ export class EnemyManager {
       const enemy = new Enemy(`${spec.def.id}-${++this.serial}`, spec.def, spec.x, spec.z, !!spec.boss);
       const ai = new EnemyAI(enemy, this.world, {onAttack: (e) => this.attack(e)});
       this.entries.push({enemy, ai, warned: false});
+      this.enemyList.push(enemy);
       this.combat.addTarget(enemy);
     });
   }
@@ -59,6 +61,7 @@ export class EnemyManager {
   clear(): void {
     for (const e of this.entries) this.combat.removeTarget(e.enemy.id);
     this.entries = [];
+    this.enemyList = [];
   }
 
   update(dt: number): void {

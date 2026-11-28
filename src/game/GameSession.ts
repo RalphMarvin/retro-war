@@ -11,7 +11,7 @@ import {GameConfig} from '../core/GameConfig';
 import {GameState} from '../core/GameState';
 import {EMPTY_INPUT, InputStore, type InputState} from '../input/InputState';
 import {createMercenary} from '../player/CharacterFactory';
-import {AimAssist, type AimAssistConfig} from '../player/AimAssist';
+import {AutoAimController, type LockPhase} from '../player/AutoAim';
 import {PlayerAiming} from '../player/PlayerAiming';
 import {PlayerAbilities, type AbilitySlotSnapshot} from '../player/PlayerAbilities';
 import {PlayerAnimator} from '../player/PlayerAnimator';
@@ -22,10 +22,10 @@ import {WeaponModelSet} from '../render/WeaponModelFactory';
 import {MissionProgressTracker, type MissionPayout} from '../progression/MissionProgressTracker';
 import {computeAttributes, toWeaponUpgrades} from '../progression/PlayerAttributes';
 import type {PlayerProgress} from '../progression/PlayerProgress';
-import type {GameSettings} from '../save/GameSettings';
+import type {AimMode, GameSettings} from '../save/GameSettings';
 import type {SaveService} from '../save/SaveService';
 import {Upgrades} from '../progression/Upgrades';
-import {CameraController, type CameraMode} from '../render/CameraController';
+import {CameraController, type CameraMode, type ScreenProjection} from '../render/CameraController';
 import {GeometryLibrary} from '../render/GeometryLibrary';
 import {MaterialLibrary} from '../render/MaterialLibrary';
 import {RoomPresenter} from '../render/RoomPresenter';
@@ -58,6 +58,9 @@ export class GameSession {
   private readonly mats = new MaterialLibrary();
   private readonly camera: CameraController;
   private readonly player = new PlayerState();
+  private readonly autoAim: AutoAimController<Enemy>;
+  private readonly aiming: PlayerAiming<Enemy>;
+  private aimMode: AimMode;
   private readonly weapons: WeaponController;
   private enemies!: EnemyManager;
   private mission!: MissionRuntime;
@@ -73,8 +76,11 @@ export class GameSession {
   private readonly feedbackOffs: (() => void)[] = [];
   private readonly presenter: RoomPresenter;
   private currentInput: InputState = EMPTY_INPUT;
-  private readonly assistConfig: AimAssistConfig;
   private readonly offSettings: () => void;
+  private readonly projection: ScreenProjection = {x: 0, y: 0, visible: false};
+  private activeAimTargetId: string | null = null;
+  private lastAimTargetId: string | null = null;
+  private lastAimPhase: LockPhase = 'none';
   private disposed = false;
 
   constructor(canvas: HTMLCanvasElement, options: SessionOptions) {
@@ -100,14 +106,14 @@ export class GameSession {
     this.wireFeedback(animator);
     const movement = new PlayerMovement(world, bounds);
     const settings = options.save.settings;
-    // A private mutable copy so the strength setting can change while the mission runs.
-    this.assistConfig = {...GameConfig.aimAssist, strength: settings.aimAssistStrength};
-    const aiming = new PlayerAiming(
-      new AimAssist({
-        candidates: () => this.enemies.enemies.map((e) => ({id: e.id, x: e.x, z: e.z, alive: e.alive, healthFraction: e.health / e.maxHealth})),
-        hasLineOfSight: (a, b) => world.hasLineOfSight(a, b),
-      }, this.assistConfig),
-    );
+    this.aimMode = settings.aimMode;
+    this.autoAim = new AutoAimController<Enemy>({
+      candidates: () => this.enemies.enemies,
+      hasLineOfSight: (a, b) => world.hasLineOfSight(a, b),
+      isOnScreen: (target) => this.camera.projectToScreen(target.x, 1, target.z, this.projection).visible,
+    });
+    this.aiming = new PlayerAiming(this.autoAim);
+    this.aiming.setMode(this.aimMode);
     const p = this.player;
 
     const store = options.save;
@@ -196,7 +202,8 @@ export class GameSession {
         }
         this.abilities.update(dt);
         movement.update(p, this.currentInput, dt);
-        aiming.update(p, this.currentInput, dt);
+        this.aiming.update(p, this.currentInput, dt);
+        this.updateAimFeedback();
         const {entered, exited} = world.updateTriggers({x: p.x, z: p.z, r: p.radius});
         entered.forEach((id) => this.runtime.events.emit('triggerEntered', {id}));
         exited.forEach((id) => this.runtime.events.emit('triggerExited', {id}));
@@ -261,6 +268,21 @@ export class GameSession {
   private combatSnapshot(): CombatSnapshot {
     const w = this.weapons;
     const e = this.targetEnemy();
+    const locked = this.aimMode === 'auto' ? this.autoAim.target : null;
+    const aimTarget = locked
+      ? (() => {
+          const point = this.camera.projectToScreen(locked.x, 1.6, locked.z, this.projection);
+          return {
+            id: locked.id,
+            name: locked.def.displayName,
+            health: locked.health,
+            maxHealth: locked.maxHealth,
+            alive: locked.alive,
+            screenX: point.x,
+            screenY: point.y,
+          };
+        })()
+      : null;
     return {
       weapon: {
         name: w.weapon.displayName,
@@ -270,11 +292,13 @@ export class GameSession {
         progress: w.progress,
       },
       target: e ? {health: e.health, maxHealth: e.maxHealth, alive: e.alive} : null,
+      aim: {mode: this.aimMode, phase: this.aimMode === 'auto' ? this.autoAim.phase : 'none', target: aimTarget},
     };
   }
 
   /** The nearest living enemy, or the first one (shown as down) once all are dead. */
   private targetEnemy(): Enemy | undefined {
+    if (this.aimMode === 'auto' && this.autoAim.target) return this.autoAim.target;
     const p = this.player;
     let best: Enemy | undefined;
     let bestD = Infinity;
@@ -329,8 +353,31 @@ export class GameSession {
 
   /** Live settings changes (e.g. from the in-game pause menu). Loadout applies from the next mission. */
   applySettings(settings: GameSettings): void {
-    this.assistConfig.strength = settings.aimAssistStrength;
+    if (settings.aimMode !== this.aimMode) {
+      this.aimMode = settings.aimMode;
+      this.input.reset();
+      this.aiming.setMode(this.aimMode);
+      this.activeAimTargetId = null;
+      this.lastAimTargetId = null;
+      this.lastAimPhase = 'none';
+    }
     this.sound.volume = settings.sfxVolume;
+  }
+
+  private updateAimFeedback(): void {
+    const targetId = this.aimMode === 'auto' ? this.autoAim.target?.id ?? null : null;
+    if (targetId !== this.activeAimTargetId) {
+      if (targetId && this.lastAimTargetId && targetId !== this.lastAimTargetId) {
+        this.runtime.events.emit('aimTargetSwitched', {from: this.lastAimTargetId, to: targetId});
+      }
+      this.activeAimTargetId = targetId;
+      if (targetId) this.lastAimTargetId = targetId;
+      this.lastAimPhase = 'none';
+    }
+    if (targetId && this.autoAim.phase === 'locked' && this.lastAimPhase !== 'locked') {
+      this.runtime.events.emit('aimLockAcquired', {targetId});
+    }
+    this.lastAimPhase = targetId ? this.autoAim.phase : 'none';
   }
 
   /** Camera shake, weapon animation and music cues driven by gameplay events. */

@@ -2,6 +2,8 @@ import {GameConfig} from './GameConfig';
 import {GameClock} from './GameClock';
 import {GameEvents} from './GameEvents';
 import {GameState} from './GameState';
+import type {AimMode} from '../save/GameSettings';
+import type {LockPhase} from '../player/AutoAim';
 
 export enum UpdatePhase {
   Input = 0,
@@ -47,9 +49,24 @@ export interface TargetSnapshot {
   readonly alive: boolean;
 }
 
+export interface AimTargetSnapshot extends TargetSnapshot {
+  readonly id: string;
+  readonly name: string;
+  /** Normalized viewport position, 0..1. */
+  readonly screenX: number;
+  readonly screenY: number;
+}
+
+export interface AimSnapshot {
+  readonly mode: AimMode;
+  readonly phase: LockPhase;
+  readonly target: AimTargetSnapshot | null;
+}
+
 export interface CombatSnapshot {
   readonly weapon: WeaponSnapshot | null;
   readonly target: TargetSnapshot | null;
+  readonly aim: AimSnapshot;
 }
 
 export interface ObjectiveSnapshot {
@@ -78,7 +95,11 @@ export interface GameSnapshot {
   readonly combat: CombatSnapshot;
 }
 
-const NO_COMBAT: CombatSnapshot = Object.freeze({weapon: null, target: null});
+const NO_COMBAT: CombatSnapshot = Object.freeze({
+  weapon: null,
+  target: null,
+  aim: Object.freeze({mode: 'auto', phase: 'none', target: null}),
+});
 
 export class GameRuntime {
   readonly clock = new GameClock(GameConfig.loop.fixedStep, GameConfig.loop.maxStepsPerFrame);

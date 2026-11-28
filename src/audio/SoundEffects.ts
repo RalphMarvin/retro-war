@@ -28,6 +28,8 @@ export class SoundEffects {
       events.on('playerDamaged', () => this.cue('playerHurt')),
       events.on('weaponReloadStarted', () => this.cue('reload')),
       events.on('weaponReloaded', () => this.cue('reloadDone')),
+      events.on('aimLockAcquired', () => this.cue('aimLock')),
+      events.on('aimTargetSwitched', () => this.cue('aimSwitch')),
       events.on('abilityActivated', () => this.cue('abilityOn')),
       events.on('abilityEnded', () => this.cue('abilityOff')),
       events.on('itemCollected', () => this.cue('pickup')),

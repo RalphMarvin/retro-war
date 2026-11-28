@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {BUTTON_IDS, BUTTON_OFFSET_LIMIT, type ButtonId, SETTING_RANGES, defaultSettings} from '../../save/GameSettings';
+import {BUTTON_IDS, BUTTON_OFFSET_LIMIT, type AimMode, type ButtonId, SETTING_RANGES, defaultSettings} from '../../save/GameSettings';
 import type {SaveService} from '../../save/SaveService';
 import {GameButton, Panel, Slider} from '../components';
 import {useSave} from '../useSave';
@@ -12,7 +12,11 @@ const SLIDERS: {key: SliderKey; label: string; format: (v: number) => string}[] 
   {key: 'musicVolume', label: 'Music volume', format: (v) => `${Math.round(v * 100)}%`},
   {key: 'sfxVolume', label: 'Sound effects volume', format: (v) => `${Math.round(v * 100)}%`},
   {key: 'controlSensitivity', label: 'Control sensitivity', format: (v) => `×${v.toFixed(2)}`},
-  {key: 'aimAssistStrength', label: 'Aim assist strength', format: (v) => (v === 0 ? 'Off' : `${Math.round(v * 100)}%`)},
+];
+
+const AIM_MODES: {value: AimMode; label: string; description: string}[] = [
+  {value: 'auto', label: 'Auto Aim', description: 'Locks and steers toward the best visible target. Fire remains manual.'},
+  {value: 'manual', label: 'Manual Aim', description: 'Direct, unassisted aiming with the current controls.'},
 ];
 
 /** Every change is saved immediately. Used by the Settings screen and the in-game pause menu. */
@@ -44,6 +48,30 @@ export function SettingsPanel({save}: {save: SaveService}) {
           );
         })}
       </div>
+
+      <Panel className="p-3.5">
+        <h3 className="mb-2.5 font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent">Aim Mode</h3>
+        <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Aim mode">
+          {AIM_MODES.map((mode) => {
+            const active = s.aimMode === mode.value;
+            return (
+              <button
+                key={mode.value}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => save.updateSettings({aimMode: mode.value})}
+                className={`border px-3 py-2.5 text-left transition-colors clip-corner-sm ${
+                  active ? 'border-accent bg-accent/15 shadow-glow-accent' : 'border-white/15 bg-panel/70 hover:border-white/30'
+                }`}
+              >
+                <span className={`block font-display text-sm font-bold uppercase tracking-wider ${active ? 'text-accent-bright' : 'text-ink'}`}>{mode.label}</span>
+                <span className="mt-1 block font-mono text-[10px] leading-relaxed text-ink-muted">{mode.description}</span>
+              </button>
+            );
+          })}
+        </div>
+      </Panel>
 
       <Panel className="p-3.5">
         <h3 className="mb-2.5 font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent">HUD Button Calibration</h3>

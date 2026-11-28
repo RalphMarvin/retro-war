@@ -132,6 +132,37 @@ canvas {
   }
 }
 
+@keyframes lockAcquire {
+  0%,
+  100% {
+    transform: scale(1.18);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(0.94);
+    opacity: 1;
+  }
+}
+
+@keyframes lockConfirmed {
+  0% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.lock-reticle-acquiring {
+  animation: lockAcquire 0.7s ease-in-out infinite;
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.55));
+}
+
+.lock-reticle-locked {
+  animation: lockConfirmed 0.16s ease-out both;
+  filter: drop-shadow(0 0 7px rgba(239, 68, 68, 0.75));
+}
+
 /* Custom clip-path shapes (not expressible in Tailwind utilities). */
 .clip-corner {
   clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);

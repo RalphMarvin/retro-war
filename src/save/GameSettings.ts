@@ -1,6 +1,7 @@
 import saveConfig from './saveConfig.json';
 
 export type ButtonId = 'fire' | 'reload' | 'swap' | 'ability1' | 'ability2' | 'pause';
+export type AimMode = 'auto' | 'manual';
 
 export const BUTTON_IDS = saveConfig.buttons as readonly ButtonId[];
 
@@ -15,7 +16,7 @@ export interface GameSettings {
   /** 0..1, independent of musicVolume. */
   sfxVolume: number;
   controlSensitivity: number;
-  aimAssistStrength: number;
+  aimMode: AimMode;
   buttonPositions: Record<ButtonId, ButtonOffset>;
   /** Weapon ids the player chose to carry; empty means every unlocked weapon. */
   loadout: string[];
@@ -25,7 +26,6 @@ export const SETTING_RANGES = {
   musicVolume: saveConfig.settings.musicVolume,
   sfxVolume: saveConfig.settings.sfxVolume,
   controlSensitivity: saveConfig.settings.controlSensitivity,
-  aimAssistStrength: saveConfig.settings.aimAssistStrength,
 } as const;
 
 export const BUTTON_OFFSET_LIMIT = saveConfig.settings.buttonOffsetLimit;
@@ -39,7 +39,7 @@ export function defaultSettings(): GameSettings {
     musicVolume: SETTING_RANGES.musicVolume.default,
     sfxVolume: SETTING_RANGES.sfxVolume.default,
     controlSensitivity: SETTING_RANGES.controlSensitivity.default,
-    aimAssistStrength: SETTING_RANGES.aimAssistStrength.default,
+    aimMode: 'auto',
     buttonPositions: defaultButtons(),
     loadout: [],
   };
@@ -67,7 +67,7 @@ export function sanitizeSettings(raw: unknown): GameSettings {
     musicVolume: num('musicVolume'),
     sfxVolume: num('sfxVolume'),
     controlSensitivity: num('controlSensitivity'),
-    aimAssistStrength: num('aimAssistStrength'),
+    aimMode: r.aimMode === 'manual' ? 'manual' : 'auto',
     buttonPositions,
     loadout: Array.isArray(r.loadout) ? [...new Set(r.loadout.filter((s): s is string => typeof s === 'string'))] : [],
   };

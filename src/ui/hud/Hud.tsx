@@ -50,7 +50,7 @@ export function Hud({session, settings, data, elapsed, hitFlash, hitMarker, kill
     <>
       {/* Touch controls */}
       <VirtualJoystick input={session.input} travelScale={settings.controlSensitivity} />
-      <AimJoystick input={session.input} travelScale={settings.controlSensitivity} />
+      {settings.aimMode === 'manual' && <AimJoystick input={session.input} travelScale={settings.controlSensitivity} />}
       <FireButton input={session.input} style={buttonStyle(settings, 'fire')} />
       <ActionButton
         label="R"
@@ -90,6 +90,46 @@ export function Hud({session, settings, data, elapsed, hitFlash, hitMarker, kill
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 animate-[fadeOut_0.35s_ease-out_forwards] border-4 border-danger/70 bg-[radial-gradient(circle_at_center,transparent_55%,rgba(239,68,68,0.42)_100%)]"
         />
+      )}
+
+      <div
+        className={`pointer-events-none absolute left-3 top-3 border px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.2em] clip-corner-sm ${
+          combat?.aim.mode === 'auto'
+            ? 'border-danger/50 bg-danger/10 text-danger-bright'
+            : 'border-white/25 bg-panel/80 text-ink'
+        }`}
+      >
+        AIM // {combat?.aim.mode === 'manual' ? 'MANUAL' : 'AUTO'}
+      </div>
+
+      {combat?.aim.mode === 'auto' && combat.aim.target && (
+        <div
+          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-1/2 transition-[left,top] duration-100 ease-linear"
+          style={{left: `${combat.aim.target.screenX * 100}%`, top: `${combat.aim.target.screenY * 100}%`}}
+        >
+          <div
+            className={`relative h-14 w-14 ${
+              combat.aim.phase === 'locked' ? 'lock-reticle-locked text-danger-bright' : 'lock-reticle-acquiring text-white'
+            }`}
+          >
+            <span className="absolute left-0 top-0 h-4 w-4 border-l-2 border-t-2 border-current" />
+            <span className="absolute right-0 top-0 h-4 w-4 border-r-2 border-t-2 border-current" />
+            <span className="absolute bottom-0 left-0 h-4 w-4 border-b-2 border-l-2 border-current" />
+            <span className="absolute bottom-0 right-0 h-4 w-4 border-b-2 border-r-2 border-current" />
+            <span className="absolute inset-3 rounded-full border border-current opacity-70" />
+          </div>
+          <div className="absolute left-1/2 top-full mt-1 w-28 -translate-x-1/2 border border-white/20 bg-panel/90 px-2 py-1 clip-corner-sm">
+            <div className="truncate text-center font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-ink">
+              {combat.aim.target.name}
+            </div>
+            <div className="mt-1 h-1 overflow-hidden bg-white/15">
+              <div
+                className="h-full bg-danger transition-[width] duration-100"
+                style={{width: `${(combat.aim.target.health / combat.aim.target.maxHealth) * 100}%`}}
+              />
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Center tactical crosshair & hit marker */}
@@ -137,7 +177,7 @@ export function Hud({session, settings, data, elapsed, hitFlash, hitMarker, kill
           </div>
         )}
 
-        {combat?.target && (
+        {combat?.target && combat.aim.mode === 'manual' && (
           <div className="flex items-center gap-2 border border-danger/40 bg-panel/80 px-3 py-1 clip-corner-sm">
             <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-danger-bright">Target</span>
             <div className="h-1.5 w-28 overflow-hidden bg-white/15">

@@ -8,7 +8,6 @@
     "musicVolume": {"min": 0, "max": 1, "default": 0.6},
     "sfxVolume": {"min": 0, "max": 1, "default": 0.8},
     "controlSensitivity": {"min": 0.5, "max": 2, "default": 1},
-    "aimAssistStrength": {"min": 0, "max": 1, "default": 0.6},
     "buttonOffsetLimit": 0.3
   },
   "buttons": ["fire", "reload", "swap", "ability1", "ability2", "pause"]

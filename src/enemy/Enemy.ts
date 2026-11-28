@@ -60,6 +60,10 @@ export class Enemy implements Combatant {
     return this.state.ai;
   }
 
+  get attacking(): boolean {
+    return this.state.ai === 'attacking';
+  }
+
   applyDamage(amount: number): void {
     this.vitals.applyDamage(amount);
   }

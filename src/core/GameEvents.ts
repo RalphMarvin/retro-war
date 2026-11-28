@@ -18,6 +18,8 @@ export interface GameEventMap {
   weaponReloadStarted: {weaponId: string; duration: number};
   weaponReloaded: {weaponId: string; magazine: number};
   weaponSwitched: {from: string; to: string};
+  aimLockAcquired: {targetId: string};
+  aimTargetSwitched: {from: string; to: string};
   /** A fully resolved shot: one entry per ray, used by tracers, impacts and audio. */
   shotResolved: {weaponId: string; originX: number; originZ: number; rays: ShotRay[]};
   damageApplied: {targetId: string; amount: number; health: number; maxHealth: number; critical: boolean; x: number; z: number};

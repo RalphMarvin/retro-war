@@ -1,8 +1,13 @@
-import {OrthographicCamera} from 'three';
+import {OrthographicCamera, Vector3} from 'three';
 import {GameConfig} from '../core/GameConfig';
 import type {RoomBounds} from '../world/RoomBounds';
 
 export type CameraMode = 'fit' | 'follow';
+export interface ScreenProjection {
+  x: number;
+  y: number;
+  visible: boolean;
+}
 
 /** Fixed-angle orthographic camera looking at the XZ ground plane from the +Z side. */
 export class CameraController {
@@ -13,6 +18,7 @@ export class CameraController {
   private shakeAmount = 0;
   private shakeTime = 0;
   private readonly pitch = (GameConfig.camera.pitchDeg * Math.PI) / 180;
+  private readonly projectionPoint = new Vector3();
 
   constructor(
     private readonly bounds: RoomBounds,
@@ -50,6 +56,21 @@ export class CameraController {
     this.focus.x += (target.x - this.focus.x) * k;
     this.focus.z += (target.z - this.focus.z) * k;
     this.place();
+  }
+
+  projectToScreen(x: number, y: number, z: number, out: ScreenProjection): ScreenProjection {
+    this.camera.updateMatrixWorld();
+    this.projectionPoint.set(x, y, z).project(this.camera);
+    out.x = (this.projectionPoint.x + 1) * 0.5;
+    out.y = (1 - this.projectionPoint.y) * 0.5;
+    out.visible =
+      this.projectionPoint.z >= -1 &&
+      this.projectionPoint.z <= 1 &&
+      out.x >= 0 &&
+      out.x <= 1 &&
+      out.y >= 0 &&
+      out.y <= 1;
+    return out;
   }
 
   private applyMode(): void {

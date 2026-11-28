@@ -23,19 +23,20 @@ const v1Blob = () => ({
 describe('settings', () => {
   it('defaults sit inside their ranges and audio channels are independent', () => {
     const s = defaultSettings();
-    for (const k of ['musicVolume', 'sfxVolume', 'controlSensitivity', 'aimAssistStrength'] as const) {
+    for (const k of ['musicVolume', 'sfxVolume', 'controlSensitivity'] as const) {
       expect(s[k]).toBeGreaterThanOrEqual(SETTING_RANGES[k].min);
       expect(s[k]).toBeLessThanOrEqual(SETTING_RANGES[k].max);
     }
+    expect(s.aimMode).toBe('auto');
     expect(sanitizeSettings({...s, musicVolume: 0}).sfxVolume).toBe(s.sfxVolume);
   });
 
   it('clamps out-of-range values and replaces garbage with defaults', () => {
-    const s = sanitizeSettings({musicVolume: 5, sfxVolume: 'loud', controlSensitivity: -1, aimAssistStrength: NaN, buttonPositions: {fire: {x: 9, y: 'a'}}, loadout: ['pistol', 3, 'pistol']});
+    const s = sanitizeSettings({musicVolume: 5, sfxVolume: 'loud', controlSensitivity: -1, aimMode: 'assisted', buttonPositions: {fire: {x: 9, y: 'a'}}, loadout: ['pistol', 3, 'pistol']});
     expect(s.musicVolume).toBe(SETTING_RANGES.musicVolume.max);
     expect(s.sfxVolume).toBe(SETTING_RANGES.sfxVolume.default);
     expect(s.controlSensitivity).toBe(SETTING_RANGES.controlSensitivity.min);
-    expect(s.aimAssistStrength).toBe(SETTING_RANGES.aimAssistStrength.default);
+    expect(s.aimMode).toBe('auto');
     expect(s.buttonPositions.fire.x).toBeLessThanOrEqual(1);
     expect(s.buttonPositions.fire.y).toBe(0);
     expect(s.loadout).toEqual(['pistol']);
@@ -175,7 +176,7 @@ describe('SaveService', () => {
     expect(tracker.payout).not.toBeNull();
     const upgrades = new Upgrades(first.progress, first);
     expect(upgrades.purchase('health').ok).toBe(true);
-    first.updateSettings({musicVolume: 0.2, sfxVolume: 0.9, controlSensitivity: 1.5, loadout: ['pistol']});
+    first.updateSettings({musicVolume: 0.2, sfxVolume: 0.9, controlSensitivity: 1.5, aimMode: 'manual', loadout: ['pistol']});
     await first.flush();
 
     // "Restart": a brand new service over the same storage.
@@ -185,7 +186,7 @@ describe('SaveService', () => {
     expect(second.progress.completedMissions).toEqual(['operation_blackout']);
     expect(second.progress.upgradeLevel('health')).toBe(1);
     expect(second.progress.level).toBeGreaterThan(1);
-    expect(second.settings).toMatchObject({musicVolume: 0.2, sfxVolume: 0.9, controlSensitivity: 1.5, loadout: ['pistol']});
+    expect(second.settings).toMatchObject({musicVolume: 0.2, sfxVolume: 0.9, controlSensitivity: 1.5, aimMode: 'manual', loadout: ['pistol']});
   });
 
   it('clamps settings updates and notifies subscribers', async () => {
