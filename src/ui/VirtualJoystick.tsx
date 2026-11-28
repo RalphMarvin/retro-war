@@ -7,7 +7,7 @@ export function VirtualJoystick({input, travelScale}: {input: InputStore; travel
     <StickZone
       side="left"
       label="Move"
-      tint="#38bdf8"
+      tint="var(--rw-shield)"
       deadzone={GameConfig.input.moveDeadzone}
       sensitivity={GameConfig.input.moveSensitivity}
       travelScale={travelScale}

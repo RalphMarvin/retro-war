@@ -7,7 +7,7 @@ export function AimJoystick({input, travelScale}: {input: InputStore; travelScal
     <StickZone
       side="right"
       label="Aim"
-      tint="#f97316"
+      tint="var(--rw-accent)"
       deadzone={GameConfig.input.aimDeadzone}
       sensitivity={GameConfig.input.aimSensitivity}
       travelScale={travelScale}
