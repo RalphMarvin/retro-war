@@ -16,6 +16,8 @@ export interface Combatant extends ActorCircle {
   readonly typeId?: string;
   /** Non-enemy targets (e.g. destructible objects) never raise `enemyDefeated`. */
   readonly isObject?: boolean;
+  /** Boss kills pay boss XP (§10.2). */
+  readonly isBoss?: boolean;
 }
 
 export interface ShotRequest {
@@ -98,7 +100,7 @@ export class CombatService {
       });
       if (!target.alive) {
         defeated.push(id);
-        if (!target.isObject) this.events.emit('enemyDefeated', {id, enemyType: target.typeId ?? 'unknown', x: target.x, z: target.z});
+        if (!target.isObject) this.events.emit('enemyDefeated', {id, enemyType: target.typeId ?? 'unknown', ...(target.isBoss ? {boss: true} : {}), x: target.x, z: target.z});
       }
     }
 

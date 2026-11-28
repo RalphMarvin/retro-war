@@ -1,4 +1,4 @@
-export type ActionId = 'reload' | 'swap' | 'interact';
+export type ActionId = 'reload' | 'swap' | 'interact' | 'ability1' | 'ability2';
 
 export interface StickValue {
   x: number;

@@ -3,6 +3,8 @@ import type {CombatSnapshot, MissionSnapshot} from '../core/GameRuntime';
 import {GameState} from '../core/GameState';
 import {GameSession} from '../game/GameSession';
 import {ActionButton} from './ActionButton';
+import type {AbilitySlotSnapshot} from '../player/PlayerAbilities';
+import {AbilityButton} from './AbilityButton';
 import {AimJoystick} from './AimJoystick';
 import {FireButton} from './FireButton';
 import {ResultsView} from './ResultsView';
@@ -31,6 +33,8 @@ export function GameScreen({suspended}: GameScreenProps) {
   const [health, setHealth] = useState({hp: 100, max: 100});
   const [combat, setCombat] = useState<CombatSnapshot | null>(null);
   const [mission, setMission] = useState<MissionSnapshot | null>(null);
+  const [abilities, setAbilities] = useState<AbilitySlotSnapshot[]>([]);
+  const [loadout, setLoadout] = useState<{name: string; active: boolean}[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [runId, setRunId] = useState(0);
   const [hitFlash, setHitFlash] = useState(0);
@@ -75,6 +79,10 @@ export function GameScreen({suspended}: GameScreenProps) {
       setMission((prev) => (JSON.stringify(prev) === JSON.stringify(m) ? prev : m));
       setHealth((h) => (h.hp === player.health && h.max === player.maxHealth ? h : {hp: player.health, max: player.maxHealth}));
       setCombat((prev) => (sameCombat(prev, c) ? prev : c));
+      const slots = s.abilitySlots();
+      setAbilities((prev) => (JSON.stringify(prev) === JSON.stringify(slots) ? prev : slots));
+      const weapons = s.weaponSlots();
+      setLoadout((prev) => (JSON.stringify(prev) === JSON.stringify(weapons) ? prev : weapons));
     }, 100);
 
     return () => {
@@ -120,6 +128,21 @@ export function GameScreen({suspended}: GameScreenProps) {
             className="absolute right-28 bottom-6 h-12 w-12 text-sm"
             onPress={() => session.input.pressAction('reload')}
           />
+          {loadout.length > 1 && (
+            <ActionButton
+              label="⇄"
+              className="absolute right-28 bottom-20 h-12 w-12 text-lg"
+              onPress={() => session.input.pressAction('swap')}
+            />
+          )}
+          {abilities.map((slot, i) => (
+            <AbilityButton
+              key={i}
+              slot={slot}
+              className={`absolute right-3 h-12 w-12 ${i === 0 ? 'top-14' : 'top-28'}`}
+              onPress={() => session.input.pressAction(i === 0 ? 'ability1' : 'ability2')}
+            />
+          ))}
         </>
       )}
 
@@ -168,6 +191,13 @@ export function GameScreen({suspended}: GameScreenProps) {
           <div className="text-lg font-bold tabular-nums">
             {combat.weapon.state === 'reloading' ? 'RELOADING' : `${combat.weapon.magazine} / ${combat.weapon.magazineSize}`}
           </div>
+          {loadout.length > 1 && (
+            <div className="mt-0.5 flex justify-center gap-1">
+              {loadout.map((w, i) => (
+                <span key={i} className={`h-1.5 w-5 rounded ${w.active ? 'bg-white' : 'bg-white/30'}`} title={w.name} />
+              ))}
+            </div>
+          )}
         </div>
       )}
 
@@ -184,7 +214,7 @@ export function GameScreen({suspended}: GameScreenProps) {
         />
       )}
 
-      {(dead || won) && session && <ResultsView results={session.results} onRestart={restart} />}
+      {(dead || won) && session && <ResultsView results={session.results} payout={session.payout} progress={session.progress} upgrades={session.upgrades} onRestart={restart} />}
 
       {paused && (
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/70">

@@ -60,6 +60,10 @@ export class WeaponController {
     return this.slots[this.current].magazine;
   }
 
+  nameOf(index: number): string {
+    return this.slots[index].stats.displayName;
+  }
+
   magazineOf(index: number): number {
     return this.slots[index].magazine;
   }

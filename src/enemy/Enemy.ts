@@ -13,6 +13,7 @@ export class Enemy implements Combatant {
     readonly def: EnemyDefinition,
     x: number,
     z: number,
+    readonly isBoss = false,
   ) {
     this.state = new EnemyState(def, x, z);
     this.vitals = new EnemyHealth(def.maxHealth, def.armor);

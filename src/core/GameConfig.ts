@@ -6,7 +6,15 @@ export const GameConfig = {
     maxStepsPerFrame: 5,
   },
   player: {
+    // Starting attributes (§4.2); upgrades build on these.
     maxHealth: 100,
+    armor: 0,
+    damageMultiplier: 1,
+    reloadMultiplier: 1,
+    magazineMultiplier: 1,
+    /** 0..1 spread reduction. */
+    accuracy: 0,
+    critChance: 0.05,
     moveSpeed: 4.5,
     radius: 0.4,
     turnRate: 14,

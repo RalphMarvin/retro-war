@@ -171,16 +171,16 @@ export class RoomRuntime {
   private spawnList(def: RoomDef, compiled: CompiledRoom): EnemySpawn[] {
     const used = new Map<string, number>();
     const out: EnemySpawn[] = [];
-    const place = (type: string, spawnGroup: string) => {
+    const place = (type: string, spawnGroup: string, boss = false) => {
       const points = compiled.enemySpawns.get(spawnGroup);
       if (!points?.length) throw new Error(`Room "${def.id}": layout "${compiled.id}" has no spawn group "${spawnGroup}"`);
       const i = used.get(spawnGroup) ?? 0;
       if (i >= points.length) throw new Error(`Room "${def.id}": spawn group "${spawnGroup}" has ${points.length} points, needs more`);
       used.set(spawnGroup, i + 1);
-      out.push({def: getEnemyDef(type), x: points[i].x, z: points[i].z});
+      out.push({def: getEnemyDef(type), x: points[i].x, z: points[i].z, boss});
     };
     for (const g of def.enemies) for (let n = 0; n < g.count; n++) place(g.type, g.spawnGroup);
-    if (def.boss) place(def.boss.type, def.boss.spawnGroup);
+    if (def.boss) place(def.boss.type, def.boss.spawnGroup, true);
     return out;
   }
 

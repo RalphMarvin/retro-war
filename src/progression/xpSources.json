@@ -1,0 +1,6 @@
+{
+  "enemies": {"rifleman": 10, "assault": 15, "heavy": 30},
+  "boss": 150,
+  "objective": 50,
+  "_note": "Mission completion XP comes from each mission's rewards.experience (added on top of kill/objective XP)."
+}

@@ -12,6 +12,7 @@ export interface EnemySpawn {
   def: EnemyDefinition;
   x: number;
   z: number;
+  boss?: boolean;
 }
 
 /** Minimal player surface the manager needs; `PlayerState` satisfies it. */
@@ -45,7 +46,7 @@ export class EnemyManager {
 
   spawn(specs: readonly EnemySpawn[]): void {
     specs.forEach((spec) => {
-      const enemy = new Enemy(`${spec.def.id}-${++this.serial}`, spec.def, spec.x, spec.z);
+      const enemy = new Enemy(`${spec.def.id}-${++this.serial}`, spec.def, spec.x, spec.z, !!spec.boss);
       const ai = new EnemyAI(enemy, this.world, {onAttack: (e) => this.attack(e)});
       this.entries.push({enemy, ai});
       this.combat.addTarget(enemy);

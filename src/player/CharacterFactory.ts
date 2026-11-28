@@ -10,6 +10,8 @@ export interface CharacterRig {
   rightArm: Group;
   leftLeg: Group;
   rightLeg: Group;
+  /** Attach point for the equipped weapon model (see WeaponModelFactory). */
+  weaponMount: Group;
 }
 
 /** Primitive-based mercenary. Local forward is +Z; feet at y = 0. */
@@ -53,8 +55,9 @@ export function createMercenary(geo: GeometryLibrary, mats: MaterialLibrary): Ch
   const rightLeg = limb(0.16, 0.78, Palette.armorDark, 0.22, 0.78);
   body.add(leftArm, rightArm, leftLeg, rightLeg);
 
-  const gun = part('box', Palette.gun, 0.1, 0.14, 0.75, 0.12, 1.15, 0.5);
-  body.add(gun);
+  const weaponMount = new Group();
+  weaponMount.position.set(0.12, 1.15, 0.45);
+  body.add(weaponMount);
 
-  return {root, body, torso, leftArm, rightArm, leftLeg, rightLeg};
+  return {root, body, torso, leftArm, rightArm, leftLeg, rightLeg, weaponMount};
 }

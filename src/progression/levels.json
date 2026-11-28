@@ -1,0 +1,17 @@
+{
+  "_note": "xpThresholds are provisional (spec §4.3: tune through playtesting). Index i = total XP needed to reach level i+1.",
+  "xpThresholds": [0, 100, 250, 450, 700, 1000, 1400, 1900, 2500, 3200],
+  "unlocks": [
+    {"level": 1, "type": "weapon", "id": "pistol"},
+    {"level": 2, "type": "weapon", "id": "assaultRifle"},
+    {"level": 3, "type": "upgrade", "id": "health"},
+    {"level": 4, "type": "weapon", "id": "shotgun"},
+    {"level": 5, "type": "ability", "id": "invisibility"},
+    {"level": 6, "type": "upgrade", "id": "armor"},
+    {"level": 7, "type": "upgrade", "id": "reloadSpeed"},
+    {"level": 8, "type": "upgrade", "id": "damage"},
+    {"level": 9, "type": "improvement", "id": "abilityImprovement"},
+    {"level": 10, "type": "slot", "id": "abilitySlot2"},
+    {"level": 10, "type": "ability", "id": "energyShield"}
+  ]
+}

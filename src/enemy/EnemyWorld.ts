@@ -5,6 +5,8 @@ export interface PlayerTarget {
   z: number;
   radius: number;
   alive: boolean;
+  /** Scales enemy detection range; <1 while the player is invisible. Defaults to 1. */
+  detectionMultiplier?: number;
 }
 
 /** Everything enemy AI needs from the world. `CollisionWorld` covers the spatial half. */

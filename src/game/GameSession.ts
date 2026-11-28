@@ -1,6 +1,6 @@
 import {CombatService} from '../combat/CombatService';
 import {ShotVisuals} from '../combat/ShotVisuals';
-import {getWeapon} from '../combat/WeaponCatalog';
+import {buildLoadout} from '../combat/Loadout';
 import {SoundEffects} from '../audio/SoundEffects';
 import {WeaponController} from '../combat/WeaponController';
 import {UpdatePhase, GameRuntime, type CombatSnapshot, type GameSnapshot, type MissionSnapshot} from '../core/GameRuntime';
@@ -10,9 +10,17 @@ import {EMPTY_INPUT, InputStore, type InputState} from '../input/InputState';
 import {createMercenary} from '../player/CharacterFactory';
 import {AimAssist} from '../player/AimAssist';
 import {PlayerAiming} from '../player/PlayerAiming';
+import {PlayerAbilities, type AbilitySlotSnapshot} from '../player/PlayerAbilities';
 import {PlayerAnimator} from '../player/PlayerAnimator';
 import {PlayerMovement} from '../player/PlayerMovement';
 import {PlayerState} from '../player/PlayerState';
+import {AbilityVisuals} from '../render/AbilityVisuals';
+import {WeaponModelSet} from '../render/WeaponModelFactory';
+import {MissionProgressTracker, type MissionPayout} from '../progression/MissionProgressTracker';
+import {computeAttributes, toWeaponUpgrades} from '../progression/PlayerAttributes';
+import type {PlayerProgress} from '../progression/PlayerProgress';
+import {LocalProgressStore, type ProgressStore} from '../progression/ProgressStore';
+import {Upgrades} from '../progression/Upgrades';
 import {CameraController, type CameraMode} from '../render/CameraController';
 import {GeometryLibrary} from '../render/GeometryLibrary';
 import {MaterialLibrary} from '../render/MaterialLibrary';
@@ -32,6 +40,8 @@ const PLAYING_ONLY = [GameState.Playing] as const;
 export interface SessionOptions {
   cameraMode?: CameraMode;
   missionId?: string;
+  /** Where persistent progress is loaded from and saved to. Defaults to localStorage. */
+  store?: ProgressStore;
 }
 
 /** Owns every per-screen resource. `dispose()` releases all of it. */
@@ -47,6 +57,12 @@ export class GameSession {
   private readonly weapons: WeaponController;
   private enemies!: EnemyManager;
   private mission!: MissionRuntime;
+  /** Persistent progression, kept apart from mission runtime state. */
+  readonly progress: PlayerProgress;
+  readonly upgrades: Upgrades;
+  private readonly abilities: PlayerAbilities;
+  private readonly abilityVisuals: AbilityVisuals;
+  private tracker!: MissionProgressTracker;
   private room!: RoomRuntime;
   private readonly sound: SoundEffects;
   private readonly presenter: RoomPresenter;
@@ -82,13 +98,25 @@ export class GameSession {
     );
     const p = this.player;
 
+    const store = options.store ?? new LocalProgressStore();
+    this.progress = store.load();
+    this.upgrades = new Upgrades(this.progress, store);
+    const attributes = computeAttributes(this.progress);
+    p.applyAttributes(attributes);
+    this.abilities = new PlayerAbilities(p, this.runtime.events);
+    this.abilities.setLevel(this.progress.level);
+    this.abilityVisuals = new AbilityVisuals(rig, this.geo, this.runtime.events);
+
     const loader = new MissionLoader();
     const def = loader.loadDefinition(options.missionId ?? DEFAULT_MISSION_ID);
-    this.weapons = new WeaponController([getWeapon(def.startingWeapon)], this.runtime.events);
+    this.weapons = new WeaponController(buildLoadout(this.progress.level, def.startingWeapon), this.runtime.events, toWeaponUpgrades(attributes));
+    const weaponModels = new WeaponModelSet(rig.weaponMount, this.geo, this.mats);
+    weaponModels.show(this.weapons.weapon.id);
+    this.runtime.events.on('weaponSwitched', ({to}) => weaponModels.show(to));
     const combat = new CombatService(world.blockerBoxes, this.runtime.events);
     this.enemies = new EnemyManager(
       {
-        getPlayer: () => ({x: p.x, z: p.z, radius: p.radius, alive: p.alive}),
+        getPlayer: () => ({x: p.x, z: p.z, radius: p.radius, alive: p.alive, detectionMultiplier: p.detectionMultiplier}),
         hasLineOfSight: (a, b) => world.hasLineOfSight(a, b),
         move: (from, dx, dz, r) => world.move(from, dx, dz, r),
         raycast: (o, dx, dz, d) => world.raycast(o, dx, dz, d),
@@ -100,7 +128,10 @@ export class GameSession {
     );
     const room = new RoomRuntime({world, enemies: this.enemies, combat, events: this.runtime.events, visuals: this.presenter});
     this.room = room;
-    this.runtime.events.on('playerDied', () => this.runtime.setState(GameState.GameOver));
+    this.runtime.events.on('playerDied', () => {
+      this.abilities.end();
+      this.runtime.setState(GameState.GameOver);
+    });
     const shotVisuals = new ShotVisuals(this.scene.scene, this.geo, this.runtime.events);
 
     this.runtime.events.on('missionCompleted', () => this.runtime.setState(GameState.Completed));
@@ -123,6 +154,12 @@ export class GameSession {
       isPlayerAlive: () => p.alive,
     });
 
+    this.tracker = new MissionProgressTracker(this.runtime.events, this.progress, store, {
+      missionId: def.id,
+      experience: def.rewards.experience,
+      currency: def.rewards.currency,
+    });
+
     this.runtime.registerSystem({
       id: 'input',
       phase: UpdatePhase.Input,
@@ -136,6 +173,12 @@ export class GameSession {
       phase: UpdatePhase.Player,
       activeIn: PLAYING_ONLY,
       fixedUpdate: (dt) => {
+        if (p.alive) {
+          const actions = this.currentInput.actions;
+          if (actions.includes('ability1')) this.abilities.activate(0);
+          if (actions.includes('ability2')) this.abilities.activate(1);
+        }
+        this.abilities.update(dt);
         movement.update(p, this.currentInput, dt);
         aiming.update(p, this.currentInput, dt);
         const {entered, exited} = world.updateTriggers({x: p.x, z: p.z, r: p.radius});
@@ -177,6 +220,7 @@ export class GameSession {
       activeIn: PLAYING_ONLY,
       frameUpdate: (dt) => {
         this.presenter.update(dt, this.camera.camera);
+        this.abilityVisuals.update(dt);
         shotVisuals.update(dt);
       },
     });
@@ -249,6 +293,21 @@ export class GameSession {
     return this.mission.results;
   }
 
+  /** XP/currency actually banked into persistent progress; null unless the mission was completed. */
+  get payout(): MissionPayout | null {
+    return this.tracker.payout;
+  }
+
+  abilitySlots(): AbilitySlotSnapshot[] {
+    return this.abilities.slots();
+  }
+
+  /** Loadout for the HUD: names plus which one is equipped. */
+  weaponSlots(): {name: string; active: boolean}[] {
+    const w = this.weapons;
+    return Array.from({length: w.weaponCount}, (_, i) => ({name: w.nameOf(i), active: i === w.weaponIndex}));
+  }
+
   /** Browsers need a user gesture before audio can play. */
   unlockAudio(): void {
     this.sound.unlock();
@@ -273,6 +332,8 @@ export class GameSession {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.tracker.dispose();
+    this.abilityVisuals.dispose();
     this.mission.dispose();
     this.presenter.destroy();
     this.sound.dispose();

@@ -12,5 +12,5 @@
   "projectileSpeed": 80,
   "projectilesPerShot": 1,
   "crit": {"chance": 0.08, "multiplier": 1.75},
-  "unlock": {"type": "level", "value": 3}
+  "unlock": {"type": "level", "value": 2}
 }
