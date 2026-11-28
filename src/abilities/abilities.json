@@ -1,5 +1,5 @@
 {
-  "_note": "Durations/cooldowns are spec §8. Unlock level for energyShield, its damage reduction and invisibility's detection factor are placeholders (spec leaves them open). Cooldown counts from activation.",
+  "_note": "Durations/cooldowns are from the spec. Unlock level for energyShield, its damage reduction and invisibility's detection factor are placeholders (spec leaves them open). Cooldown counts from activation.",
   "abilities": [
     {"id": "invisibility", "name": "Invisibility", "duration": 5, "cooldown": 30, "unlockLevel": 5, "effect": {"detectionMultiplier": 0.25}},
     {"id": "energyShield", "name": "Energy Shield", "duration": 5, "cooldown": 25, "unlockLevel": 10, "effect": {"damageTakenMultiplier": 0.3}}

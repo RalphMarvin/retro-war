@@ -19,7 +19,7 @@ export class PlayerState {
   damageTakenMultiplier = 1;
   /** Scales enemy detection of this player; 1 normal, lower while invisible. */
   detectionMultiplier = 1;
-  /** Id of the ability currently active, if any (§20.1). */
+  /** Id of the ability currently active, if any. */
   activeAbilityId: string | null = null;
   readonly radius: number = GameConfig.player.radius;
 

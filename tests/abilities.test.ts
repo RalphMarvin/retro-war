@@ -24,7 +24,7 @@ function setup(level: number) {
   return {player, abilities, log, run};
 }
 
-describe('ability data (§8)', () => {
+describe('ability data', () => {
   it('uses the spec durations and cooldowns', () => {
     const [inv, shield] = ABILITY_CONFIG.abilities;
     expect(inv).toMatchObject({id: 'invisibility', duration: 5, cooldown: 30, unlockLevel: 5});

@@ -20,14 +20,14 @@ export interface MissionPayout {
 
 export interface MissionRewardsInput {
   missionId: string;
-  /** Completion bonus from the mission definition (§21), added on top of kill/objective XP. */
+  /** Completion bonus from the mission definition, added on top of kill/objective XP. */
   experience: number;
   currency: number;
 }
 
 /**
  * Accumulates mission-scoped XP from events and commits it to persistent progress
- * only on completion. A failed or abandoned run is discarded and pays nothing (§9.5).
+ * only on completion. A failed or abandoned run is discarded and pays nothing.
  */
 export class MissionProgressTracker {
   killXp = 0;

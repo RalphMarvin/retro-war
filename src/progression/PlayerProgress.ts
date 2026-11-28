@@ -1,7 +1,7 @@
 import {canAfford} from './Currency';
 import {type LevelUp, detectLevelUp, levelForXp, unlocksUpTo} from './Leveling';
 
-/** Persistent progression (§14, §20.5). Never holds per-mission runtime state. */
+/** Persistent progression. Never holds per-mission runtime state. */
 export interface PlayerProgressData {
   version: 1;
   experience: number;

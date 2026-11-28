@@ -20,7 +20,7 @@ export interface MissionSource {
 
 const jsonSource: MissionSource = {get: (id) => MISSION_JSON[id]};
 
-/** Implements the §21.2 loading flow. Any problem throws a `MissionLoadError` instead of starting a partial mission. */
+/** Implements the loading flow. Any problem throws a `MissionLoadError` instead of starting a partial mission. */
 export class MissionLoader {
   constructor(
     private readonly source: MissionSource = jsonSource,

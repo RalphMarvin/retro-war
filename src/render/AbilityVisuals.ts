@@ -6,7 +6,7 @@ import type {GeometryLibrary} from './GeometryLibrary';
 const SHIELD_COLOR = 0x38bdf8;
 const GHOST_OPACITY = 0.25;
 
-/** Activation effects (§8): a pulsing shield bubble and a see-through ghosted operative. */
+/** Activation effects: a pulsing shield bubble and a see-through ghosted operative. */
 export class AbilityVisuals {
   private readonly shield: Mesh;
   private readonly shieldMat = new MeshBasicMaterial({color: new Color(SHIELD_COLOR), transparent: true, opacity: 0.3, depthWrite: false});

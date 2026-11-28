@@ -1,5 +1,5 @@
 {
-  "_note": "xpThresholds are provisional (spec §4.3: tune through playtesting). Index i = total XP needed to reach level i+1.",
+  "_note": "xpThresholds are provisional (spec: tune through playtesting). Index i = total XP needed to reach level i+1.",
   "xpThresholds": [0, 100, 250, 450, 700, 1000, 1400, 1900, 2500, 3200],
   "unlocks": [
     {"level": 1, "type": "weapon", "id": "pistol"},

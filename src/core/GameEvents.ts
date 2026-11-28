@@ -7,7 +7,7 @@ export interface ShotRay {
   hit: 'none' | 'wall' | 'actor';
 }
 
-// Placeholder event set until the spec's §24 list is confirmed.
+// Placeholder event set until the spec's list is confirmed.
 export interface GameEventMap {
   stateChanged: {from: GameState; to: GameState};
   playerDamaged: {amount: number; health: number};

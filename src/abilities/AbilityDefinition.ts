@@ -22,7 +22,7 @@ export interface AbilityConfig {
   abilities: readonly AbilityDefinition[];
   /** Player level at which each ability slot opens. */
   slotUnlockLevels: readonly number[];
-  /** Level-9 "ability improvement" (§4.3); its exact effect is unspecified, modelled as shorter cooldowns. */
+  /** Level-9 "ability improvement"; its exact effect is unspecified, modelled as shorter cooldowns. */
   improvement: {level: number; cooldownMultiplier: number};
 }
 

@@ -1,4 +1,4 @@
-// Placeholder values until the spec numbers (§4.2) are confirmed.
+// Placeholder values until the spec numbers are confirmed.
 export const GameConfig = {
   loop: {
     fixedStep: 1 / 60,
@@ -6,7 +6,7 @@ export const GameConfig = {
     maxStepsPerFrame: 5,
   },
   player: {
-    // Starting attributes (§4.2); upgrades build on these.
+    // Starting attributes; upgrades build on these.
     maxHealth: 100,
     armor: 0,
     damageMultiplier: 1,
@@ -39,7 +39,7 @@ export const GameConfig = {
     followSmoothing: 8,
     fitMargin: 1.04,
   },
-  // Placeholder combat tuning until spec §6/§38 numbers are confirmed.
+  // Placeholder combat tuning until spec numbers are confirmed.
   combat: {
     muzzleHeight: 1.15,
     muzzleOffset: 0.85,
@@ -51,7 +51,7 @@ export const GameConfig = {
     /** Perception rate for enemy AI; movement and timers still run every fixed step. */
     aiTickHz: 10,
   },
-  // Placeholder aim-assist tuning (spec §11.3). Strength 0 disables it entirely.
+  // Placeholder aim-assist tuning. Strength 0 disables it entirely.
   aimAssist: {
     strength: 0.6,
     range: 14,

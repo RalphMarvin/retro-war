@@ -1,11 +1,11 @@
 {
-  "_note": "Costs, values and max levels are placeholders (spec §10.4 leaves them unspecified). Cost of the next level = cost + costStep * levelsOwned. Level gates come from §4.3.",
+  "_note": "Costs, values and max levels are placeholders (spec leaves them unspecified). Cost of the next level = cost + costStep * levelsOwned. Level gates come from the level unlock table.",
   "upgrades": [
     {"id": "health", "name": "Reinforced Vitals", "description": "Increases maximum health.", "cost": 50, "costStep": 25, "requiredLevel": 3, "attribute": "maxHealth", "value": 10, "maxLevel": 5},
     {"id": "armor", "name": "Ceramic Plating", "description": "Absorbs a share of incoming damage.", "cost": 75, "costStep": 40, "requiredLevel": 6, "attribute": "armor", "value": 0.05, "maxLevel": 5},
     {"id": "reloadSpeed", "name": "Quick Hands", "description": "Reload faster.", "cost": 75, "costStep": 40, "requiredLevel": 7, "attribute": "reloadMultiplier", "value": 0.1, "maxLevel": 5},
     {"id": "damage", "name": "Hot Loads", "description": "Weapons deal more damage.", "cost": 100, "costStep": 50, "requiredLevel": 8, "attribute": "damageMultiplier", "value": 0.1, "maxLevel": 5},
-    {"id": "magazine", "name": "Extended Mags", "description": "Larger magazines for every weapon (§5.4; level gate is a placeholder).", "cost": 60, "costStep": 30, "requiredLevel": 4, "attribute": "magazineMultiplier", "value": 0.1, "maxLevel": 3},
-    {"id": "accuracy", "name": "Steady Aim", "description": "Tighter spread for every weapon (§5.4; level gate is a placeholder).", "cost": 60, "costStep": 30, "requiredLevel": 5, "attribute": "accuracy", "value": 0.08, "maxLevel": 3}
+    {"id": "magazine", "name": "Extended Mags", "description": "Larger magazines for every weapon (level gate is a placeholder).", "cost": 60, "costStep": 30, "requiredLevel": 4, "attribute": "magazineMultiplier", "value": 0.1, "maxLevel": 3},
+    {"id": "accuracy", "name": "Steady Aim", "description": "Tighter spread for every weapon (level gate is a placeholder).", "cost": 60, "costStep": 30, "requiredLevel": 5, "attribute": "accuracy", "value": 0.08, "maxLevel": 3}
   ]
 }

@@ -26,7 +26,7 @@ interface ResultsViewProps {
   onRestart: () => void;
 }
 
-/** End-of-mission summary (§9.4) with banked rewards, level progress and the upgrade shop (§10.4). */
+/** End-of-mission summary with banked rewards, level progress and the upgrade shop. */
 export function ResultsView({results, payout, progress, upgrades, onRestart}: ResultsViewProps) {
   const [, refresh] = useState(0);
   const ok = results.status === 'completed';

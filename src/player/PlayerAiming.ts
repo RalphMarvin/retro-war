@@ -27,7 +27,7 @@ export class PlayerAiming {
       const d = stickToWorld(input.move.x, input.move.y);
       target = Math.atan2(d.x, d.z);
     }
-    // Holding fire without the aim stick lets assist track from the current facing (§11.3).
+    // Holding fire without the aim stick lets assist track from the current facing.
     if (input.fire && !input.aim.active) {
       target ??= player.yaw;
       assisted = true;

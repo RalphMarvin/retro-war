@@ -19,7 +19,7 @@ function setup(level: number, currency: number) {
   return {progress, store, upgrades: new Upgrades(progress, store)};
 }
 
-describe('upgrade data (§10.4)', () => {
+describe('upgrade data', () => {
   it('defines health, armor, reload and damage gated at levels 3, 6, 7, 8', () => {
     const gates = Object.fromEntries(UPGRADE_CATALOG.map((u) => [u.id, u.requiredLevel]));
     expect(gates).toMatchObject({health: 3, armor: 6, reloadSpeed: 7, damage: 8});
@@ -27,7 +27,7 @@ describe('upgrade data (§10.4)', () => {
     expect(byId).toMatchObject({health: 'maxHealth', armor: 'armor', reloadSpeed: 'reloadMultiplier', damage: 'damageMultiplier'});
   });
 
-  it('carries every §10.4 field', () => {
+  it('carries every field', () => {
     for (const u of UPGRADE_CATALOG) {
       expect(u).toMatchObject({id: expect.any(String), name: expect.any(String), description: expect.any(String)});
       expect(u.cost).toBeGreaterThan(0);
@@ -93,7 +93,7 @@ describe('purchase rules', () => {
   });
 });
 
-describe('attribute effects (§4.2)', () => {
+describe('attribute effects', () => {
   it('starts from the configured base values', () => {
     expect(computeAttributes(new PlayerProgress())).toEqual(baseAttributes());
     expect(baseAttributes()).toMatchObject({maxHealth: 100, armor: 0, damageMultiplier: 1, reloadMultiplier: 1, critChance: 0.05});
@@ -130,7 +130,7 @@ describe('attribute effects (§4.2)', () => {
     expect(w.reloadDuration).toBeLessThan(PISTOL.reloadDuration);
   });
 
-  it('feeds weapon magazine size and accuracy (§5.4)', () => {
+  it('feeds weapon magazine size and accuracy', () => {
     const {upgrades, progress} = setup(10, 100000);
     upgrades.purchase('magazine');
     upgrades.purchase('accuracy');

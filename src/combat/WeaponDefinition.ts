@@ -6,7 +6,7 @@ export interface CritSettings {
 
 export type UnlockRequirement = {type: 'none'} | {type: 'level'; value: number};
 
-/** Static weapon data (spec §5.2). Numbers are placeholders pending balance tuning. */
+/** Static weapon data. Numbers are placeholders pending balance tuning. */
 export interface WeaponDefinition {
   id: string;
   displayName: string;
@@ -31,7 +31,7 @@ export interface WeaponDefinition {
   unlock: UnlockRequirement;
 }
 
-/** Basic upgrades from spec §5.4. All multipliers default to 1. */
+/** Basic upgrades from the spec. All multipliers default to 1. */
 export interface WeaponUpgrades {
   damageMultiplier: number;
   magazineMultiplier: number;

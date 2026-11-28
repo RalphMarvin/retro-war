@@ -11,7 +11,7 @@ export function nextCost(def: UpgradeDefinition, owned: number): number {
   return def.cost + (def.costStep ?? 0) * owned;
 }
 
-/** Purchase rules (§10.4). Upgrades persist: every successful purchase is saved. */
+/** Purchase rules. Upgrades persist: every successful purchase is saved. */
 export class Upgrades {
   constructor(
     private readonly progress: PlayerProgress,

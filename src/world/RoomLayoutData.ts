@@ -1,5 +1,5 @@
 /**
- * JSON schema for a room layout (§22.2). Rooms are centred on the origin; +Z is south.
+ * JSON schema for a room layout. Rooms are centred on the origin; +Z is south.
  * Perimeter walls are derived from `floor` and split around `doors`.
  */
 export type PropType = 'crate' | 'barrel' | 'console' | 'serverRack' | 'labTable' | 'supplyBox';
@@ -35,7 +35,7 @@ export interface PropData {
 export interface SpawnPointData {
   id: string;
   kind: 'player' | 'enemy';
-  /** Enemy spawn group (§21); required for enemy points. */
+  /** Enemy spawn group; required for enemy points. */
   group?: string;
   x: number;
   z: number;

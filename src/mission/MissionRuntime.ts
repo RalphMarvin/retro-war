@@ -4,7 +4,7 @@ import {RoomTransitions} from '../room/RoomTransitions';
 import type {MissionDefinition} from './MissionDefinition';
 import {computeRewards} from './MissionRewards';
 
-/** Temporary per-attempt state (§20.4). Persistent progression lives elsewhere. */
+/** Temporary per-attempt state. Persistent progression lives elsewhere. */
 export interface MissionRuntimeState {
   missionId: string;
   currentRoomIndex: number;

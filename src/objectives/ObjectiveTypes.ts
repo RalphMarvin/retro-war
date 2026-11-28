@@ -2,7 +2,7 @@ export type ObjectiveType = 'eliminate_all_enemies' | 'collect_item' | 'destroy_
 
 export const OBJECTIVE_TYPES: readonly ObjectiveType[] = ['eliminate_all_enemies', 'collect_item', 'destroy_target'];
 
-/** Runtime state (§23). */
+/** Runtime state. */
 export interface ObjectiveState {
   id: string;
   type: ObjectiveType;

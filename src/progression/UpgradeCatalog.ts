@@ -2,7 +2,7 @@ import upgradesJson from './upgrades.json';
 
 export type UpgradeAttribute = 'maxHealth' | 'armor' | 'reloadMultiplier' | 'damageMultiplier' | 'magazineMultiplier' | 'accuracy';
 
-/** Static upgrade data (§10.4). `value` is added to the attribute per purchased level. */
+/** Static upgrade data. `value` is added to the attribute per purchased level. */
 export interface UpgradeDefinition {
   id: string;
   name: string;

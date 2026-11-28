@@ -3,7 +3,7 @@ import type {WeaponUpgrades} from '../combat/WeaponDefinition';
 import type {PlayerProgress} from './PlayerProgress';
 import {UPGRADE_CATALOG, type UpgradeDefinition} from './UpgradeCatalog';
 
-/** Effective player stats (§4.2): configured base values plus purchased upgrades. */
+/** Effective player stats: configured base values plus purchased upgrades. */
 export interface PlayerAttributes {
   maxHealth: number;
   /** Fraction of incoming damage absorbed, 0..MAX_ARMOR. */
@@ -32,7 +32,7 @@ export function computeAttributes(progress: Pick<PlayerProgress, 'upgradeLevel'>
   return a;
 }
 
-/** Folds player attributes into the weapon-upgrade multipliers (§5.4). */
+/** Folds player attributes into the weapon-upgrade multipliers. */
 export function toWeaponUpgrades(a: PlayerAttributes): WeaponUpgrades {
   return {damageMultiplier: a.damageMultiplier, magazineMultiplier: a.magazineMultiplier, reloadSpeedMultiplier: a.reloadMultiplier, spreadMultiplier: 1 - a.accuracy};
 }

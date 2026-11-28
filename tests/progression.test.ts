@@ -10,7 +10,7 @@ import {LocalProgressStore, MemoryProgressStore} from '../src/progression/Progre
 
 const T = LEVEL_TABLE.xpThresholds;
 
-describe('XP sources (§10.2)', () => {
+describe('XP sources', () => {
   it('pays the spec amounts per defeat and objective', () => {
     expect(xpForEnemy('rifleman')).toBe(10);
     expect(xpForEnemy('assault')).toBe(15);
@@ -25,7 +25,7 @@ describe('XP sources (§10.2)', () => {
   });
 });
 
-describe('levels (§4.3)', () => {
+describe('levels', () => {
   it('starts at level 1 and reaches each level exactly at its threshold', () => {
     expect(levelForXp(0)).toBe(1);
     T.forEach((xp, i) => {
@@ -47,7 +47,7 @@ describe('levels (§4.3)', () => {
     expect(levelProgress(T[1] / 2)).toBeCloseTo(0.5);
   });
 
-  it('holds the §4.3 unlock table as data', () => {
+  it('holds the unlock table as data', () => {
     const at = (l: number) => unlocksForLevel(l).map((u) => `${u.type}:${u.id}`);
     expect(at(1)).toEqual(['weapon:pistol']);
     expect(at(2)).toEqual(['weapon:assaultRifle']);
@@ -173,7 +173,7 @@ describe('stores', () => {
   });
 });
 
-describe('currency rewards (§10.3)', () => {
+describe('currency rewards', () => {
   it('pays the base amount for a first clear and applies replay multipliers', () => {
     expect(currencyReward(150, false)).toBe(150);
     expect(currencyReward(150, true, {xpMultiplier: 1, currencyMultiplier: 0.5})).toBe(75);

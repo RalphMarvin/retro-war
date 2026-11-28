@@ -1,6 +1,6 @@
 import type {CritSettings} from './WeaponDefinition';
 
-/** Placeholder tuning (§6.2 numbers not yet confirmed). */
+/** Placeholder tuning (numbers not yet confirmed). */
 export const DamageConfig = {
   /** Beyond `effectiveRange`, damage falls linearly to zero at range × this factor. */
   maxRangeFactor: 2,

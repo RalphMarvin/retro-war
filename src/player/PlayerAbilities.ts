@@ -26,7 +26,7 @@ interface Timers {
 }
 
 /**
- * Time-injected ability state machine (§8). One ability may be active at a time;
+ * Time-injected ability state machine. One ability may be active at a time;
  * each ability has its own cooldown, counted from activation. Unlocks derive from player level.
  */
 export class PlayerAbilities {

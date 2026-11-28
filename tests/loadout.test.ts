@@ -12,7 +12,7 @@ import {WeaponModelSet, createWeaponModel} from '../src/render/WeaponModelFactor
 
 const ids = (level: number, start?: string) => buildLoadout(level, start).map((w) => w.id);
 
-describe('weapon unlocks (§4.3)', () => {
+describe('weapon unlocks', () => {
   it('unlocks pistol at 1, rifle at 2, shotgun at 4', () => {
     expect(ids(1)).toEqual(['pistol']);
     expect(ids(2)).toEqual(['pistol', 'assaultRifle']);

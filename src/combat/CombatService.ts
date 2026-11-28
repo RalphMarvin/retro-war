@@ -12,11 +12,11 @@ export interface Combatant extends ActorCircle {
   armor: number;
   readonly alive: boolean;
   applyDamage(amount: number): void;
-  /** Enemy type id reported on defeat events (§24). */
+  /** Enemy type id reported on defeat events. */
   readonly typeId?: string;
   /** Non-enemy targets (e.g. destructible objects) never raise `enemyDefeated`. */
   readonly isObject?: boolean;
-  /** Boss kills pay boss XP (§10.2). */
+  /** Boss kills pay boss XP. */
   readonly isBoss?: boolean;
 }
 

@@ -3,7 +3,7 @@ import type {CompiledRoom} from '../world/compileLayout';
 import type {DestructibleTarget} from '../world/DestructibleTarget';
 import type {Pickup} from '../world/Pickup';
 
-/** What the room runtime needs from the render layer. Keeps domain code free of Three.js (§17.3). */
+/** What the room runtime needs from the render layer. Keeps domain code free of Three.js. */
 export interface RoomVisuals {
   buildRoom(room: CompiledRoom): void;
   addEnemy(enemy: Enemy): void;
