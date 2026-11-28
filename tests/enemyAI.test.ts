@@ -46,8 +46,8 @@ function setup(def: EnemyDefinition, enemyX: number, playerX = 0) {
 const FAR = 13;
 
 describe('enemy data', () => {
-  it('defines rifleman, assault and heavy with valid data', () => {
-    expect(ENEMY_CATALOG.map((d) => d.id)).toEqual(['rifleman', 'assault', 'heavy']);
+  it('defines rifleman, assault, heavy and boss with valid data', () => {
+    expect(ENEMY_CATALOG.map((d) => d.id)).toEqual(['rifleman', 'assault', 'heavy', 'boss']);
     ENEMY_CATALOG.forEach(validateEnemy);
     expect(getEnemyDef('assault')).toBe(ASSAULT);
     expect(RIFLEMAN.style).toBe('ranged');

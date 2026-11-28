@@ -3,13 +3,15 @@ import {lockAim} from './behaviours/Attack';
 import {charge} from './behaviours/Charge';
 import {chase} from './behaviours/Chase';
 import {sense} from './behaviours/Detection';
+import {createBehaviour} from './behaviours/createBehaviour';
+import type {EnemyBehaviour} from './behaviours/EnemyBehaviour';
 import {reposition} from './behaviours/Reposition';
 import type {Enemy} from './Enemy';
 import {EnemyAIState} from './EnemyState';
 import type {EnemyWorld} from './EnemyWorld';
 
 export interface EnemyAIOptions {
-  /** Called once when an attack's wind-up completes. The caller resolves damage. */
+  /** Called once per round when an attack's wind-up completes (bursts call it repeatedly). The caller resolves damage. */
   onAttack: (enemy: Enemy) => void;
   /** Sensing rate. Timers and movement still run every fixed step. */
   tickHz?: number;
@@ -22,6 +24,7 @@ export interface EnemyAIOptions {
 export class EnemyAI {
   private readonly tickInterval: number;
   private readonly onAttack: (enemy: Enemy) => void;
+  private readonly behaviour: EnemyBehaviour;
 
   constructor(
     private readonly enemy: Enemy,
@@ -29,6 +32,7 @@ export class EnemyAI {
     options: EnemyAIOptions,
   ) {
     this.onAttack = options.onAttack;
+    this.behaviour = createBehaviour(enemy.def);
     this.tickInterval = 1 / (options.tickHz ?? GameConfig.enemy.aiTickHz);
   }
 
@@ -38,11 +42,14 @@ export class EnemyAI {
     e.vitals.update(dt);
 
     if (!e.alive) {
+      s.vulnerable = false;
       if (s.ai !== EnemyAIState.Dead) this.enter(EnemyAIState.Dead);
       return;
     }
 
+    s.age += dt;
     s.stateTime += dt;
+    this.behaviour.tick?.(e);
     s.cooldown = Math.max(0, s.cooldown - dt);
 
     s.senseTimer -= dt;
@@ -100,15 +107,21 @@ export class EnemyAI {
 
   private attacking(): void {
     const s = this.enemy.state;
-    s.telegraph = s.def.telegraphTime > 0 ? Math.min(1, s.stateTime / s.def.telegraphTime) : 1;
-    if (s.stateTime < s.def.telegraphTime) return;
-    this.onAttack(this.enemy);
-    this.enter(EnemyAIState.Recovering);
+    const plan = s.plan;
+    s.telegraph = plan.telegraphTime > 0 ? Math.min(1, s.stateTime / plan.telegraphTime) : 1;
+    if (s.stateTime < plan.telegraphTime) return;
+    // Rounds are paced from the end of the wind-up; the first lands as soon as the telegraph completes.
+    while (s.shotsFired < plan.shots && s.stateTime >= plan.telegraphTime + s.shotsFired * plan.shotInterval) {
+      s.shotsFired++;
+      this.onAttack(this.enemy);
+      if (!this.enemy.alive) return;
+    }
+    if (s.shotsFired >= plan.shots) this.enter(EnemyAIState.Recovering);
   }
 
   private recovering(): void {
     const s = this.enemy.state;
-    if (s.stateTime < s.def.recoverTime) return;
+    if (s.stateTime < s.recoverFor) return;
     this.enter(this.world.getPlayer().alive ? EnemyAIState.Chasing : EnemyAIState.Idle);
   }
 
@@ -117,9 +130,17 @@ export class EnemyAI {
     s.ai = next;
     s.stateTime = 0;
     s.telegraph = 0;
+    s.vulnerable = false;
     if (next === EnemyAIState.Attacking) {
-      s.cooldown = s.def.attackCooldown;
+      s.plan = this.behaviour.beginAttack(this.enemy, s.senses.distance);
+      s.shotsFired = 0;
+      s.cooldown = this.behaviour.cooldown(this.enemy);
       lockAim(this.enemy, this.world.getPlayer());
+    }
+    if (next === EnemyAIState.Recovering) {
+      const window = this.behaviour.vulnerableTime(this.enemy, s.plan);
+      s.vulnerable = window > 0;
+      s.recoverFor = s.vulnerable ? window : s.plan.recoverTime;
     }
     if (next === EnemyAIState.Chasing || next === EnemyAIState.Idle) s.unseenFor = 0;
   }

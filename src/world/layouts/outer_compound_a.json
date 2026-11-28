@@ -1,0 +1,39 @@
+{
+  "id": "outer_compound_a",
+  "floor": {"width": 34, "depth": 22},
+  "walls": [
+    {"cx": -7, "cz": 2, "width": 5, "depth": 0.6},
+    {"cx": 7, "cz": 2, "width": 5, "depth": 0.6},
+    {"cx": 0, "cz": -3, "width": 0.6, "depth": 4}
+  ],
+  "doors": [
+    {"id": "door_south", "side": "south", "offset": 0, "width": 4, "role": "entry"},
+    {"id": "door_north", "side": "north", "offset": 10, "width": 3, "role": "exit"}
+  ],
+  "props": [
+    {"type": "barrel", "x": -10, "z": -4, "rotationDeg": 0},
+    {"type": "barrel", "x": -10, "z": -5.1, "rotationDeg": 0},
+    {"type": "barrel", "x": 10, "z": -4, "rotationDeg": 0},
+    {"type": "crate", "x": -13, "z": 5, "rotationDeg": 0},
+    {"type": "crate", "x": 13, "z": 5, "rotationDeg": 0},
+    {"type": "crate", "x": 13, "z": 3.6, "rotationDeg": 0},
+    {"type": "supplyBox", "x": -4, "z": 6, "rotationDeg": 0},
+    {"type": "supplyBox", "x": 4, "z": 6, "rotationDeg": 90},
+    {"type": "console", "x": 15.5, "z": -2, "rotationDeg": 90}
+  ],
+  "spawnPoints": [
+    {"id": "player_start", "kind": "player", "x": 0, "z": 9},
+    {"id": "e1", "kind": "enemy", "group": "compound_hostiles", "x": -13, "z": -8},
+    {"id": "e2", "kind": "enemy", "group": "compound_hostiles", "x": -7, "z": -8.5},
+    {"id": "e3", "kind": "enemy", "group": "compound_hostiles", "x": 7, "z": -8.5},
+    {"id": "e4", "kind": "enemy", "group": "compound_hostiles", "x": 13, "z": -8},
+    {"id": "e5", "kind": "enemy", "group": "compound_hostiles", "x": -14, "z": -1},
+    {"id": "e6", "kind": "enemy", "group": "compound_hostiles", "x": 14, "z": -1},
+    {"id": "e7", "kind": "enemy", "group": "compound_hostiles", "x": -3.5, "z": -6},
+    {"id": "e8", "kind": "enemy", "group": "compound_hostiles", "x": 3.5, "z": -6}
+  ],
+  "objectiveMarkers": [],
+  "exitMarkers": [
+    {"id": "exit_north", "x": 10, "z": -9.9, "half": 1.2, "doorId": "door_north"}
+  ]
+}

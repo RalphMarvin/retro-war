@@ -1,0 +1,41 @@
+{
+  "id": "storage_area_a",
+  "floor": {"width": 28, "depth": 18},
+  "walls": [
+    {"cx": 8, "cz": 0.5, "width": 0.6, "depth": 4}
+  ],
+  "doors": [
+    {"id": "door_south", "side": "south", "offset": -8, "width": 3, "role": "entry"},
+    {"id": "door_north", "side": "north", "offset": 8, "width": 3, "role": "exit"}
+  ],
+  "props": [
+    {"type": "crate", "x": -2, "z": 4, "rotationDeg": 0},
+    {"type": "crate", "x": -2, "z": 2.6, "rotationDeg": 0},
+    {"type": "crate", "x": -2, "z": 1.2, "rotationDeg": 0},
+    {"type": "supplyBox", "x": -2, "z": -0.2, "rotationDeg": 90},
+    {"type": "crate", "x": 4, "z": -2, "rotationDeg": 0},
+    {"type": "crate", "x": 4, "z": -3.4, "rotationDeg": 0},
+    {"type": "crate", "x": 4, "z": -4.8, "rotationDeg": 0},
+    {"type": "supplyBox", "x": 5.6, "z": -4.8, "rotationDeg": 0},
+    {"type": "barrel", "x": 12, "z": 4, "rotationDeg": 0},
+    {"type": "barrel", "x": 12, "z": 5.1, "rotationDeg": 0},
+    {"type": "barrel", "x": 10.9, "z": 4.5, "rotationDeg": 0},
+    {"type": "crate", "x": -12, "z": -2, "rotationDeg": 0},
+    {"type": "crate", "x": -12, "z": -3.4, "rotationDeg": 0},
+    {"type": "supplyBox", "x": -8, "z": 0.5, "rotationDeg": 0}
+  ],
+  "spawnPoints": [
+    {"id": "player_start", "kind": "player", "x": -8, "z": 7},
+    {"id": "e1", "kind": "enemy", "group": "storage_hostiles", "x": -10, "z": -6},
+    {"id": "e2", "kind": "enemy", "group": "storage_hostiles", "x": -5.5, "z": -6.5},
+    {"id": "e3", "kind": "enemy", "group": "storage_hostiles", "x": 0.5, "z": -2},
+    {"id": "e4", "kind": "enemy", "group": "storage_hostiles", "x": 7, "z": 4},
+    {"id": "e5", "kind": "enemy", "group": "storage_hostiles", "x": 11, "z": -4},
+    {"id": "e6", "kind": "enemy", "group": "storage_hostiles", "x": 12.5, "z": 1},
+    {"id": "e7", "kind": "enemy", "group": "storage_hostiles", "x": 2, "z": -7}
+  ],
+  "objectiveMarkers": [],
+  "exitMarkers": [
+    {"id": "exit_north", "x": 8, "z": -7.9, "half": 1.2, "doorId": "door_north"}
+  ]
+}

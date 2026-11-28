@@ -1,0 +1,41 @@
+{
+  "id": "weapons_room_a",
+  "floor": {"width": 20, "depth": 20},
+  "doors": [
+    {"id": "door_south", "side": "south", "offset": 0, "width": 3, "role": "entry"},
+    {"id": "door_north", "side": "north", "offset": -6, "width": 3, "role": "exit"}
+  ],
+  "props": [
+    {"type": "serverRack", "x": -9, "z": -6, "rotationDeg": 90},
+    {"type": "serverRack", "x": -9, "z": -4, "rotationDeg": 90},
+    {"type": "serverRack", "x": -9, "z": -2, "rotationDeg": 90},
+    {"type": "serverRack", "x": -9, "z": 0, "rotationDeg": 90},
+    {"type": "serverRack", "x": -9, "z": 2, "rotationDeg": 90},
+    {"type": "serverRack", "x": 9, "z": -6, "rotationDeg": 90},
+    {"type": "serverRack", "x": 9, "z": -4, "rotationDeg": 90},
+    {"type": "serverRack", "x": 9, "z": -2, "rotationDeg": 90},
+    {"type": "serverRack", "x": 9, "z": 0, "rotationDeg": 90},
+    {"type": "serverRack", "x": 9, "z": 2, "rotationDeg": 90},
+    {"type": "labTable", "x": 0, "z": -1, "rotationDeg": 0},
+    {"type": "labTable", "x": -4.5, "z": 2, "rotationDeg": 90},
+    {"type": "labTable", "x": 4.5, "z": 2, "rotationDeg": 90},
+    {"type": "barrel", "x": 6, "z": -8, "rotationDeg": 0},
+    {"type": "barrel", "x": 7.1, "z": -8, "rotationDeg": 0},
+    {"type": "supplyBox", "x": -6.5, "z": 6, "rotationDeg": 0},
+    {"type": "crate", "x": 6.5, "z": 6.5, "rotationDeg": 0}
+  ],
+  "spawnPoints": [
+    {"id": "player_start", "kind": "player", "x": 0, "z": 8},
+    {"id": "e1", "kind": "enemy", "group": "weapons_hostiles", "x": -6, "z": -5},
+    {"id": "e2", "kind": "enemy", "group": "weapons_hostiles", "x": 6, "z": -5},
+    {"id": "e3", "kind": "enemy", "group": "weapons_hostiles", "x": 0, "z": -6.5},
+    {"id": "e4", "kind": "enemy", "group": "weapons_hostiles", "x": -7, "z": 4},
+    {"id": "e5", "kind": "enemy", "group": "weapons_hostiles", "x": 7, "z": 4},
+    {"id": "e6", "kind": "enemy", "group": "weapons_hostiles", "x": -2.5, "z": -3.8},
+    {"id": "e7", "kind": "enemy", "group": "weapons_hostiles", "x": 2.5, "z": -3.8}
+  ],
+  "objectiveMarkers": [],
+  "exitMarkers": [
+    {"id": "exit_north", "x": -6, "z": -8.9, "half": 1.2, "doorId": "door_north"}
+  ]
+}

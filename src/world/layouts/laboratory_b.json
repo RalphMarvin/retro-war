@@ -1,0 +1,38 @@
+{
+  "id": "laboratory_b",
+  "floor": {"width": 26, "depth": 16},
+  "walls": [
+    {"cx": 0, "cz": -1, "width": 0.6, "depth": 8}
+  ],
+  "doors": [
+    {"id": "door_south", "side": "south", "offset": -6, "width": 3, "role": "entry"},
+    {"id": "door_north", "side": "north", "offset": 6, "width": 3, "role": "exit"}
+  ],
+  "props": [
+    {"type": "labTable", "x": -8, "z": -1.5, "rotationDeg": 0},
+    {"type": "labTable", "x": -8, "z": 2, "rotationDeg": 0},
+    {"type": "labTable", "x": 7, "z": -2.5, "rotationDeg": 90},
+    {"type": "labTable", "x": 10, "z": 1, "rotationDeg": 0},
+    {"type": "serverRack", "x": -12.2, "z": -6, "rotationDeg": 0},
+    {"type": "serverRack", "x": -12.2, "z": -4.9, "rotationDeg": 0},
+    {"type": "serverRack", "x": 12.2, "z": -6.8, "rotationDeg": 0},
+    {"type": "console", "x": -4, "z": 6.5, "rotationDeg": 0},
+    {"type": "barrel", "x": 4, "z": 6.5, "rotationDeg": 0},
+    {"type": "barrel", "x": 5.1, "z": 6.5, "rotationDeg": 0}
+  ],
+  "spawnPoints": [
+    {"id": "player_start", "kind": "player", "x": -6, "z": 6},
+    {"id": "e1", "kind": "enemy", "group": "lab_b_hostiles", "x": -9, "z": -6},
+    {"id": "e2", "kind": "enemy", "group": "lab_b_hostiles", "x": -4, "z": -6},
+    {"id": "e3", "kind": "enemy", "group": "lab_b_hostiles", "x": 4, "z": -6},
+    {"id": "e4", "kind": "enemy", "group": "lab_b_hostiles", "x": 7, "z": 2},
+    {"id": "e5", "kind": "enemy", "group": "lab_b_hostiles", "x": 10.5, "z": 5},
+    {"id": "e6", "kind": "enemy", "group": "lab_b_hostiles", "x": 3.5, "z": -1}
+  ],
+  "objectiveMarkers": [
+    {"id": "drive_spot", "kind": "item", "ref": "encrypted_drive", "x": 11, "z": -5}
+  ],
+  "exitMarkers": [
+    {"id": "exit_north", "x": 6, "z": -6.9, "half": 1.2, "doorId": "door_north"}
+  ]
+}

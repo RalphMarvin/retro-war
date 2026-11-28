@@ -8,9 +8,16 @@ export interface EnemyGroupDef {
   spawnGroup: string;
 }
 
+/** Boss placement plus optional per-mission tuning of the boss definition (§21). */
 export interface BossConfig {
   type: string;
   spawnGroup: string;
+  /** Overrides the definition's max health. */
+  maxHealth?: number;
+  /** Overrides the vulnerability window length, in seconds. */
+  vulnerableTime?: number;
+  /** Multiplies every pattern's damage. */
+  damageScale?: number;
 }
 
 export interface RoomDef {

@@ -1,86 +1,83 @@
 import type {GameEvents} from '../core/GameEvents';
+import {audioLevels, runningContext, unlockAudio} from './AudioHub';
+import {CUES, type CueName} from './SoundCues';
+import {playTones} from './tonePlayer';
 
-interface Tone {
-  freq: number;
-  to?: number;
-  dur: number;
-  type?: OscillatorType;
-  gain?: number;
-  noise?: boolean;
-}
+/** Distance (world units) at which a sound is fully panned and at its quietest. */
+const HEARING_RANGE = 24;
+const MIN_ATTENUATION = 0.25;
+/** Minimum gap between very short cues, so rapid fire doesn't stack into noise. */
+const SHORT_CUE_GAP = 0.02;
 
-/** Tiny synthesised effects driven by game events; no audio files. Silently does nothing without WebAudio. */
+/** Synthesised effects driven by game events. Silently does nothing without WebAudio. */
 export class SoundEffects {
-  private ctx: AudioContext | null = null;
   private readonly offs: (() => void)[] = [];
-  private noiseBuffer: AudioBuffer | null = null;
-  private lastShot = 0;
-  /** 0..1 master level for all effects, independent of music. */
-  volume = 1;
+  private lastShort = -Infinity;
+  private listener = {x: 0, z: 0};
 
   constructor(events: GameEvents) {
     this.offs.push(
-      events.on('weaponFired', () => this.play({freq: 220, to: 60, dur: 0.12, type: 'square', gain: 0.12, noise: true})),
-      events.on('damageApplied', () => this.play({freq: 400, to: 200, dur: 0.05, type: 'triangle', gain: 0.08})),
-      events.on('enemyDefeated', () => this.play({freq: 160, to: 40, dur: 0.3, type: 'sawtooth', gain: 0.12})),
-      events.on('playerDamaged', () => this.play({freq: 120, to: 60, dur: 0.18, type: 'sawtooth', gain: 0.14})),
-      events.on('itemCollected', () => this.chime([660, 880, 1320])),
-      events.on('objectiveCompleted', () => this.chime([523, 659, 784])),
-      events.on('explosion', () => this.play({freq: 100, to: 25, dur: 0.6, type: 'sawtooth', gain: 0.25, noise: true})),
-      events.on('missionCompleted', () => this.chime([523, 659, 784, 1047])),
+      events.on('weaponFired', () => this.cue('shoot')),
+      events.on('shotResolved', (e) => {
+        if (e.weaponId.startsWith('enemy-')) return this.cue('shoot', e.originX, e.originZ);
+        const wall = e.rays.find((r) => r.hit === 'wall');
+        if (wall) this.cue('impact', wall.endX, wall.endZ);
+      }),
+      events.on('damageApplied', (e) => this.cue('enemyHit', e.x, e.z)),
+      events.on('enemyDefeated', (e) => this.cue(e.boss ? 'bossDeath' : 'enemyDeath', e.x, e.z)),
+      events.on('playerDamaged', () => this.cue('playerHurt')),
+      events.on('weaponReloadStarted', () => this.cue('reload')),
+      events.on('weaponReloaded', () => this.cue('reloadDone')),
+      events.on('abilityActivated', () => this.cue('abilityOn')),
+      events.on('abilityEnded', () => this.cue('abilityOff')),
+      events.on('itemCollected', () => this.cue('pickup')),
+      events.on('objectiveCompleted', () => this.cue('objective')),
+      events.on('enemyTelegraphStarted', (e) => e.enemyType === 'boss' && this.cue('bossWarning')),
+      events.on('enemyAreaAttack', (e) => this.cue('explosion', e.x, e.z)),
+      events.on('explosion', (e) => this.cue('explosion', e.x, e.z)),
+      events.on('missionCompleted', () => this.cue('missionComplete')),
+      events.on('missionFailed', () => this.cue('missionFail')),
     );
+  }
+
+  /** 0..1 level for all effects, independent of music. */
+  get volume(): number {
+    return audioLevels.sfx;
+  }
+
+  set volume(v: number) {
+    audioLevels.sfx = Math.max(0, Math.min(1, v));
+  }
+
+  /** Where the player is, for panning and distance falloff. */
+  setListener(x: number, z: number): void {
+    this.listener.x = x;
+    this.listener.z = z;
   }
 
   /** Browsers only start audio after a user gesture; call this from one. */
   unlock(): void {
-    const Ctor = typeof window !== 'undefined' ? (window.AudioContext ?? (window as unknown as {webkitAudioContext?: typeof AudioContext}).webkitAudioContext) : undefined;
-    if (!Ctor) return;
-    this.ctx ??= new Ctor();
-    if (this.ctx.state === 'suspended') void this.ctx.resume();
+    unlockAudio();
   }
 
-  private chime(freqs: number[]): void {
-    freqs.forEach((f, i) => setTimeout(() => this.play({freq: f, dur: 0.14, type: 'sine', gain: 0.1}), i * 90));
-  }
-
-  private play(t: Tone): void {
-    const ctx = this.ctx;
-    if (!ctx || ctx.state !== 'running' || this.volume <= 0) return;
-    const now = ctx.currentTime;
-    if (t.dur < 0.15 && now - this.lastShot < 0.02) return;
-    this.lastShot = now;
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(Math.max((t.gain ?? 0.1) * this.volume, 0.0001), now);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + t.dur);
-    gain.connect(ctx.destination);
-    const osc = ctx.createOscillator();
-    osc.type = t.type ?? 'square';
-    osc.frequency.setValueAtTime(t.freq, now);
-    if (t.to) osc.frequency.exponentialRampToValueAtTime(t.to, now + t.dur);
-    osc.connect(gain);
-    osc.start(now);
-    osc.stop(now + t.dur);
-    if (t.noise) {
-      this.noiseBuffer ??= this.makeNoise(ctx);
-      const src = ctx.createBufferSource();
-      src.buffer = this.noiseBuffer;
-      src.connect(gain);
-      src.start(now);
-      src.stop(now + t.dur);
+  /** Plays a cue now. With a position, it is panned and attenuated relative to the listener. */
+  cue(name: CueName, x?: number, z?: number): void {
+    const ctx = runningContext();
+    if (!ctx) return;
+    const tones = CUES[name];
+    if (tones.length === 1 && tones[0].dur < 0.15) {
+      if (ctx.currentTime - this.lastShort < SHORT_CUE_GAP) return;
+      this.lastShort = ctx.currentTime;
     }
-  }
-
-  private makeNoise(ctx: AudioContext): AudioBuffer {
-    const buf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-    const d = buf.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    return buf;
+    if (x === undefined || z === undefined) return playTones(ctx, tones);
+    const dx = x - this.listener.x;
+    const dist = Math.hypot(dx, z - this.listener.z);
+    const attenuation = Math.max(MIN_ATTENUATION, 1 - dist / HEARING_RANGE);
+    playTones(ctx, tones, {pan: dx / (HEARING_RANGE / 2), attenuation});
   }
 
   dispose(): void {
     this.offs.forEach((o) => o());
     this.offs.length = 0;
-    void this.ctx?.close();
-    this.ctx = null;
   }
 }

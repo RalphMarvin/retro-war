@@ -1,0 +1,32 @@
+{
+  "id": "security_corridor_a",
+  "floor": {"width": 10, "depth": 30},
+  "walls": [
+    {"cx": -3, "cz": 8, "width": 3, "depth": 0.6},
+    {"cx": 3, "cz": 1, "width": 3, "depth": 0.6},
+    {"cx": -3, "cz": -6, "width": 3, "depth": 0.6}
+  ],
+  "doors": [
+    {"id": "door_south", "side": "south", "offset": 0, "width": 3, "role": "entry"},
+    {"id": "door_north", "side": "north", "offset": 0, "width": 3, "role": "exit"}
+  ],
+  "props": [
+    {"type": "crate", "x": 3.8, "z": 10.5, "rotationDeg": 0},
+    {"type": "barrel", "x": -4, "z": 3.5, "rotationDeg": 0},
+    {"type": "barrel", "x": -4, "z": 2.4, "rotationDeg": 0},
+    {"type": "supplyBox", "x": 4.2, "z": -3, "rotationDeg": 90},
+    {"type": "console", "x": 4.2, "z": -9.5, "rotationDeg": 90}
+  ],
+  "spawnPoints": [
+    {"id": "player_start", "kind": "player", "x": 0, "z": 13},
+    {"id": "e1", "kind": "enemy", "group": "corridor_hostiles", "x": 0, "z": -11},
+    {"id": "e2", "kind": "enemy", "group": "corridor_hostiles", "x": -3, "z": -10},
+    {"id": "e3", "kind": "enemy", "group": "corridor_hostiles", "x": 3, "z": -10},
+    {"id": "e4", "kind": "enemy", "group": "corridor_hostiles", "x": 3, "z": -3},
+    {"id": "e5", "kind": "enemy", "group": "corridor_hostiles", "x": -3, "z": -2}
+  ],
+  "objectiveMarkers": [],
+  "exitMarkers": [
+    {"id": "exit_north", "x": 0, "z": -13.9, "half": 1.2, "doorId": "door_north"}
+  ]
+}

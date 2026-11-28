@@ -1,0 +1,35 @@
+{
+  "id": "control_room_a",
+  "floor": {"width": 22, "depth": 18},
+  "doors": [
+    {"id": "door_south", "side": "south", "offset": 4, "width": 3, "role": "entry"},
+    {"id": "door_north", "side": "north", "offset": -4, "width": 4, "role": "exit"}
+  ],
+  "props": [
+    {"type": "console", "x": -8, "z": -1.5, "rotationDeg": 0},
+    {"type": "console", "x": -5.4, "z": -1.5, "rotationDeg": 0},
+    {"type": "console", "x": 5.4, "z": -1.5, "rotationDeg": 0},
+    {"type": "console", "x": 8, "z": -1.5, "rotationDeg": 0},
+    {"type": "serverRack", "x": 0, "z": 0, "rotationDeg": 0},
+    {"type": "serverRack", "x": 0, "z": 1.1, "rotationDeg": 0},
+    {"type": "crate", "x": -9, "z": 5, "rotationDeg": 0},
+    {"type": "crate", "x": -7.6, "z": 5, "rotationDeg": 0},
+    {"type": "supplyBox", "x": 9, "z": 4.5, "rotationDeg": 0},
+    {"type": "barrel", "x": 10, "z": -7, "rotationDeg": 0},
+    {"type": "barrel", "x": -10, "z": -7, "rotationDeg": 0}
+  ],
+  "spawnPoints": [
+    {"id": "player_start", "kind": "player", "x": 4, "z": 7},
+    {"id": "e1", "kind": "enemy", "group": "control_hostiles", "x": -8, "z": -6},
+    {"id": "e2", "kind": "enemy", "group": "control_hostiles", "x": -3, "z": -6.5},
+    {"id": "e3", "kind": "enemy", "group": "control_hostiles", "x": 3, "z": -6.5},
+    {"id": "e4", "kind": "enemy", "group": "control_hostiles", "x": 8, "z": -6},
+    {"id": "e5", "kind": "enemy", "group": "control_hostiles", "x": -9.5, "z": 1.5},
+    {"id": "e6", "kind": "enemy", "group": "control_hostiles", "x": 9.5, "z": 1.5},
+    {"id": "e7", "kind": "enemy", "group": "control_hostiles", "x": 0, "z": -3.5}
+  ],
+  "objectiveMarkers": [],
+  "exitMarkers": [
+    {"id": "extraction_pad", "x": -4, "z": -7.9, "half": 1.5, "doorId": "door_north"}
+  ]
+}

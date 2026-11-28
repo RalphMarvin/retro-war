@@ -1,4 +1,7 @@
 import {useCallback, useEffect, useState} from 'react';
+import {audioLevels} from './audio/AudioHub';
+import {music} from './audio/MusicPlayer';
+import {installUiSounds} from './audio/UiSounds';
 import {type Screen, appStateFor} from './app/AppState';
 import type {GameState} from './core/GameState';
 import {MISSION_JSON} from './mission/MissionCatalog';
@@ -40,6 +43,28 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>('loading');
   const [missionId, setMissionId] = useState<string>('');
   const [runtimeState, setRuntimeState] = useState<GameState | null>(null);
+
+  // Keeps the shared audio levels in step with the saved settings, for menus and missions alike.
+  useEffect(() => {
+    const apply = () => {
+      audioLevels.sfx = save.settings.sfxVolume;
+      audioLevels.music = save.settings.musicVolume;
+      music.refreshVolume();
+    };
+    apply();
+    const off = save.subscribe(apply);
+    const offUi = installUiSounds();
+    return () => {
+      off();
+      offUi();
+    };
+  }, [save, screen]);
+
+  // Missions pick their own track; every other screen plays the menu theme.
+  useEffect(() => {
+    if (screen === 'gameplay') return;
+    if (screen !== 'loading') music.play('menu');
+  }, [screen]);
 
   useEffect(() => {
     let cancelled = false;

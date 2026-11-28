@@ -23,30 +23,35 @@ export function lockAim(enemy: Enemy, player: PlayerTarget): void {
   const len = Math.hypot(dx, dz) || 1;
   s.aimX = dx / len;
   s.aimZ = dz / len;
+  s.targetX = player.x;
+  s.targetZ = player.z;
 }
 
-/** Resolves an attack when its wind-up completes. Ranged = spread ray vs walls and player; melee = reach check. */
+/** Resolves one round of the current attack plan when its wind-up completes. */
 export function resolveAttack(enemy: Enemy, player: PlayerTarget, walls: readonly AABB[], rng: Rng): AttackResult {
   const s = enemy.state;
-  const def = s.def;
+  const plan = s.plan;
   if (!player.alive) return {hit: false, damage: 0, rays: []};
+  const areaHit = (hit: boolean): AttackResult => ({hit, damage: hit ? plan.damage : 0, rays: []});
 
-  if (def.style === 'melee') {
-    const dist = Math.hypot(player.x - s.x, player.z - s.z);
-    const inReach = dist <= def.attackRange + MELEE_FORGIVENESS;
-    return {hit: inReach, damage: inReach ? def.damage : 0, rays: []};
+  switch (plan.kind) {
+    case 'melee':
+      return areaHit(Math.hypot(player.x - s.x, player.z - s.z) <= plan.radius + MELEE_FORGIVENESS);
+    case 'slam':
+      // Hits the ground point locked at wind-up start, so moving away during the telegraph dodges it.
+      return areaHit(Math.hypot(player.x - s.targetX, player.z - s.targetZ) <= plan.radius + player.radius);
+    case 'shockwave': {
+      const dist = Math.hypot(player.x - s.x, player.z - s.z);
+      return areaHit(dist <= plan.radius + player.radius && dist >= plan.innerRadius);
+    }
+    case 'shot': {
+      const base = Math.atan2(s.aimX, s.aimZ);
+      const a = base + (rng() * 2 - 1) * ((plan.spread * Math.PI) / 180);
+      const dirX = Math.sin(a);
+      const dirZ = Math.cos(a);
+      const result = castRay(s.x, s.z, dirX, dirZ, plan.radius, [{id: 'player', x: player.x, z: player.z, radius: player.radius}], walls);
+      const hit = result.kind === 'actor';
+      return {hit, damage: hit ? plan.damage : 0, rays: [{endX: result.x, endZ: result.z, hit: result.kind}]};
+    }
   }
-
-  const base = Math.atan2(s.aimX, s.aimZ);
-  const a = base + (rng() * 2 - 1) * ((def.spread * Math.PI) / 180);
-  const dirX = Math.sin(a);
-  const dirZ = Math.cos(a);
-  const range = def.attackRange * 1.5;
-  const result = castRay(s.x, s.z, dirX, dirZ, range, [{id: 'player', x: player.x, z: player.z, radius: player.radius}], walls);
-  const hit = result.kind === 'actor';
-  return {
-    hit,
-    damage: hit ? def.damage : 0,
-    rays: [{endX: result.x, endZ: result.z, hit: result.kind}],
-  };
 }

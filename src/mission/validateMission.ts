@@ -108,7 +108,12 @@ export function validateMission(raw: unknown, cat: ValidationCatalogs = DEFAULT_
 
     if (r.boss !== undefined) {
       if (!isObj(r.boss)) errs.push(`${at}.boss: must be an object with type and spawnGroup`);
-      else useGroup(`${at}.boss`, r.boss.type, r.boss.spawnGroup, 1);
+      else {
+        useGroup(`${at}.boss`, r.boss.type, r.boss.spawnGroup, 1);
+        for (const k of ['maxHealth', 'vulnerableTime', 'damageScale']) {
+          if (r.boss[k] !== undefined && !(isNum(r.boss[k]) && r.boss[k] > 0)) errs.push(`${at}.boss.${k}: must be a positive number`);
+        }
+      }
     }
 
     if (!Array.isArray(r.objectives)) errs.push(`${at}.objectives: must be an array`);

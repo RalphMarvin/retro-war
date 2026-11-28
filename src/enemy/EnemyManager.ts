@@ -24,6 +24,8 @@ export interface DamageablePlayer extends PlayerTarget {
 interface Entry {
   enemy: Enemy;
   ai: EnemyAI;
+  /** Whether this wind-up has already raised its telegraph event. */
+  warned: boolean;
 }
 
 /** Owns every enemy and its AI: spawning, per-step updates, attack resolution and separation. */
@@ -48,7 +50,7 @@ export class EnemyManager {
     specs.forEach((spec) => {
       const enemy = new Enemy(`${spec.def.id}-${++this.serial}`, spec.def, spec.x, spec.z, !!spec.boss);
       const ai = new EnemyAI(enemy, this.world, {onAttack: (e) => this.attack(e)});
-      this.entries.push({enemy, ai});
+      this.entries.push({enemy, ai, warned: false});
       this.combat.addTarget(enemy);
     });
   }
@@ -60,11 +62,28 @@ export class EnemyManager {
   }
 
   update(dt: number): void {
-    for (const e of this.entries) e.ai.update(dt);
+    for (const e of this.entries) {
+      e.ai.update(dt);
+      this.announceTelegraph(e);
+    }
     this.separate();
   }
 
+  private announceTelegraph(e: Entry): void {
+    const s = e.enemy.state;
+    const winding = e.enemy.aiState === 'attacking' && s.plan.major;
+    if (winding && !e.warned) {
+      this.events.emit('enemyTelegraphStarted', {enemyId: e.enemy.id, enemyType: e.enemy.def.id, kind: s.plan.kind, x: e.enemy.x, z: e.enemy.z});
+    }
+    e.warned = winding;
+  }
+
   private attack(enemy: Enemy): void {
+    const kind = enemy.state.plan.kind;
+    if (kind === 'slam' || kind === 'shockwave') {
+      const s = enemy.state;
+      this.events.emit('enemyAreaAttack', {enemyId: enemy.id, enemyType: enemy.def.id, kind, x: kind === 'slam' ? s.targetX : s.x, z: kind === 'slam' ? s.targetZ : s.z});
+    }
     const result = resolveAttack(enemy, this.world.getPlayer(), this.walls, this.rng);
     if (result.rays.length > 0) {
       this.events.emit('shotResolved', {weaponId: `enemy-${enemy.def.id}`, originX: enemy.x, originZ: enemy.z, rays: result.rays});

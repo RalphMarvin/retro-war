@@ -38,3 +38,15 @@ export const Palette = {
   gun: 0x1f2937,
   accent: 0xd97706,
 } as const;
+
+/** Hostile colours sit in warm reds/purples/greys so they never read as the green player; shape carries the type. */
+export const HostilePalette = {
+  skin: 0xd8a47f,
+  boots: 0x1f2937,
+  steel: 0x94a3b8,
+  gunmetal: 0x111827,
+  rifleman: {body: 0x9f2f2f, cap: 0x5c1b1b, stock: 0x78350f},
+  assault: {legs: 0x3a1c1c, torso: 0xb4443a, pads: 0x7f1d1d, helmet: 0x111827},
+  heavy: {legs: 0x1f2937, torso: 0x4b5563, helmet: 0x374151, visor: 0xf59e0b, pads: 0x6b7280, ammo: 0x92400e},
+  boss: {legs: 0x3b0764, torso: 0x6d28d9, pads: 0x4c1d95, crown: 0xfacc15, core: 0x7c3aed},
+} as const;

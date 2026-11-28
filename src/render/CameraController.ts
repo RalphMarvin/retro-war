@@ -10,6 +10,8 @@ export class CameraController {
   private aspect = 16 / 9;
   private viewHeight: number = GameConfig.camera.followViewHeight;
   private focus = {x: 0, z: 0};
+  private shakeAmount = 0;
+  private shakeTime = 0;
   private readonly pitch = (GameConfig.camera.pitchDeg * Math.PI) / 180;
 
   constructor(
@@ -35,7 +37,14 @@ export class CameraController {
     this.place();
   }
 
+  /** Adds a short, decaying jolt. Amounts accumulate up to a cap, so spam can't make the view unreadable. */
+  shake(amount: number): void {
+    this.shakeAmount = Math.min(GameConfig.camera.shakeMax, this.shakeAmount + amount);
+  }
+
   follow(x: number, z: number, dt: number): void {
+    this.shakeTime += dt;
+    this.shakeAmount = Math.max(0, this.shakeAmount - GameConfig.camera.shakeDecay * dt);
     const target = this.clamp(x, z);
     const k = this.mode === 'fit' ? 1 : 1 - Math.exp(-GameConfig.camera.followSmoothing * dt);
     this.focus.x += (target.x - this.focus.x) * k;
@@ -80,11 +89,13 @@ export class CameraController {
 
   private place(): void {
     const dist = 40;
+    const jx = this.shakeAmount * Math.sin(this.shakeTime * 71);
+    const jz = this.shakeAmount * Math.cos(this.shakeTime * 53);
     this.camera.position.set(
-      this.focus.x,
+      this.focus.x + jx,
       Math.sin(this.pitch) * dist,
-      this.focus.z + Math.cos(this.pitch) * dist,
+      this.focus.z + jz + Math.cos(this.pitch) * dist,
     );
-    this.camera.lookAt(this.focus.x, 0, this.focus.z);
+    this.camera.lookAt(this.focus.x + jx, 0, this.focus.z + jz);
   }
 }

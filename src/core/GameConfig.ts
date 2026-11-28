@@ -38,6 +38,19 @@ export const GameConfig = {
     followViewHeight: 9,
     followSmoothing: 8,
     fitMargin: 1.04,
+    /** Upper bound on accumulated shake (world units) and how fast it fades per second. */
+    shakeMax: 0.35,
+    shakeDecay: 1.6,
+  },
+  // Placeholder feedback tuning. Colours are cartoon pops, not gore; swap them to restyle impacts.
+  effects: {
+    impactPoolSize: 24,
+    impactTime: 0.2,
+    wallImpactColor: 0xe5e7eb,
+    actorImpactColor: 0xffd24a,
+    deathBurstColor: 0xff7a59,
+    deathBurstScale: 1.6,
+    shake: {fire: 0.012, playerHit: 0.12, explosion: 0.28, bossAttack: 0.18, bossDeath: 0.35},
   },
   // Placeholder combat tuning until spec numbers are confirmed.
   combat: {

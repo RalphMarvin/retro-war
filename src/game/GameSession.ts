@@ -1,6 +1,8 @@
 import {CombatService} from '../combat/CombatService';
+import {ImpactEffects} from '../combat/ImpactEffects';
 import {ShotVisuals} from '../combat/ShotVisuals';
 import {buildLoadout} from '../combat/Loadout';
+import {music} from '../audio/MusicPlayer';
 import {SoundEffects} from '../audio/SoundEffects';
 import {WeaponController} from '../combat/WeaponController';
 import {UpdatePhase, GameRuntime, type CombatSnapshot, type GameSnapshot, type MissionSnapshot} from '../core/GameRuntime';
@@ -67,6 +69,8 @@ export class GameSession {
   private tracker!: MissionProgressTracker;
   private room!: RoomRuntime;
   private readonly sound: SoundEffects;
+  private impacts!: ImpactEffects;
+  private readonly feedbackOffs: (() => void)[] = [];
   private readonly presenter: RoomPresenter;
   private currentInput: InputState = EMPTY_INPUT;
   private readonly assistConfig: AimAssistConfig;
@@ -93,6 +97,7 @@ export class GameSession {
     const rig = createMercenary(this.geo, this.mats);
     this.scene.add(rig.root);
     const animator = new PlayerAnimator(rig);
+    this.wireFeedback(animator);
     const movement = new PlayerMovement(world, bounds);
     const settings = options.save.settings;
     // A private mutable copy so the strength setting can change while the mission runs.
@@ -140,6 +145,7 @@ export class GameSession {
       this.runtime.setState(GameState.GameOver);
     });
     const shotVisuals = new ShotVisuals(this.scene.scene, this.geo, this.runtime.events);
+    this.impacts = new ImpactEffects(this.scene.scene, this.geo, this.runtime.events);
 
     this.runtime.events.on('missionCompleted', () => this.runtime.setState(GameState.Completed));
 
@@ -232,6 +238,8 @@ export class GameSession {
         this.presenter.update(dt, this.camera.camera);
         this.abilityVisuals.update(dt);
         shotVisuals.update(dt);
+        this.impacts.update(dt);
+        this.updateMusic();
       },
     });
     this.runtime.registerSystem({
@@ -244,6 +252,7 @@ export class GameSession {
         rig.root.position.set(x, 0, z);
         rig.root.rotation.y = p.yaw;
         animator.update(dt, p);
+        this.sound.setListener(x, z);
         this.camera.follow(x, z, dt);
       },
     });
@@ -324,6 +333,34 @@ export class GameSession {
     this.sound.volume = settings.sfxVolume;
   }
 
+  /** Camera shake, weapon animation and music cues driven by gameplay events. */
+  private wireFeedback(animator: PlayerAnimator): void {
+    const ev = this.runtime.events;
+    const shake = GameConfig.effects.shake;
+    this.feedbackOffs.push(
+      ev.on('weaponFired', () => {
+        animator.kick();
+        this.camera.shake(shake.fire);
+      }),
+      ev.on('weaponReloadStarted', (e) => animator.startReload(e.duration)),
+      ev.on('weaponReloaded', () => animator.endReload()),
+      ev.on('weaponSwitched', () => animator.endReload()),
+      ev.on('playerDamaged', () => this.camera.shake(shake.playerHit)),
+      ev.on('explosion', () => this.camera.shake(shake.explosion)),
+      ev.on('enemyDefeated', (e) => e.boss && this.camera.shake(shake.bossDeath)),
+      ev.on('enemyAreaAttack', (e) => e.enemyType === 'boss' && this.camera.shake(shake.bossAttack)),
+      ev.on('missionCompleted', () => music.stop()),
+      ev.on('playerDied', () => music.stop()),
+    );
+  }
+
+  /** Combat theme normally; the boss theme while a boss is alive. */
+  private updateMusic(): void {
+    const boss = this.enemies.enemies.some((e) => e.isBoss && e.alive);
+    const track = boss ? 'boss' : 'combat';
+    if (music.current !== track) music.play(track);
+  }
+
   /** Browsers need a user gesture before audio can play. */
   unlockAudio(): void {
     this.sound.unlock();
@@ -354,6 +391,9 @@ export class GameSession {
     this.mission.dispose();
     this.presenter.destroy();
     this.sound.dispose();
+    this.feedbackOffs.forEach((o) => o());
+    this.impacts.dispose();
+    music.stop();
     this.renderer.dispose();
     this.geo.dispose();
     this.mats.dispose();

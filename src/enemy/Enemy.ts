@@ -39,8 +39,9 @@ export class Enemy implements Combatant {
     return this.vitals.maxHealth;
   }
 
+  /** Drops to `boss.vulnerableArmor` during a vulnerability window. */
   get armor(): number {
-    return this.vitals.armor;
+    return this.state.vulnerable ? (this.def.boss?.vulnerableArmor ?? 0) : this.vitals.armor;
   }
 
   get alive(): boolean {

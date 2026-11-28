@@ -31,7 +31,10 @@
     {
       "id": "command_centre",
       "layout": "command_center_a",
-      "enemies": [{"type": "rifleman", "count": 3, "spawnGroup": "command_hostiles"}],
+      "enemies": [
+        {"type": "rifleman", "count": 2, "spawnGroup": "command_hostiles"},
+        {"type": "assault", "count": 1, "spawnGroup": "command_hostiles"}
+      ],
       "objectives": [{"id": "clear_command", "type": "eliminate_all_enemies"}],
       "extraction": "extraction_pad"
     }

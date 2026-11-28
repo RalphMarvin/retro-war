@@ -1,0 +1,33 @@
+{
+  "id": "command_boss_arena_a",
+  "floor": {"width": 30, "depth": 24},
+  "doors": [
+    {"id": "door_south", "side": "south", "offset": 0, "width": 4, "role": "entry"},
+    {"id": "door_north", "side": "north", "offset": 0, "width": 4, "role": "exit"}
+  ],
+  "props": [
+    {"type": "serverRack", "x": -8, "z": 2, "rotationDeg": 0, "scale": 1.5},
+    {"type": "serverRack", "x": 8, "z": 2, "rotationDeg": 0, "scale": 1.5},
+    {"type": "serverRack", "x": -8, "z": -4, "rotationDeg": 0, "scale": 1.5},
+    {"type": "serverRack", "x": 8, "z": -4, "rotationDeg": 0, "scale": 1.5},
+    {"type": "console", "x": -6, "z": -10.6, "rotationDeg": 0},
+    {"type": "console", "x": 6, "z": -10.6, "rotationDeg": 0},
+    {"type": "labTable", "x": 0, "z": 6, "rotationDeg": 0},
+    {"type": "crate", "x": -13, "z": 8, "rotationDeg": 0},
+    {"type": "crate", "x": 13, "z": 8, "rotationDeg": 0},
+    {"type": "barrel", "x": -14, "z": -9, "rotationDeg": 0},
+    {"type": "barrel", "x": 14, "z": -9, "rotationDeg": 0}
+  ],
+  "spawnPoints": [
+    {"id": "player_start", "kind": "player", "x": 0, "z": 10},
+    {"id": "boss_start", "kind": "enemy", "group": "boss_spawn", "x": 0, "z": -6},
+    {"id": "g1", "kind": "enemy", "group": "command_hostiles", "x": -11, "z": -6},
+    {"id": "g2", "kind": "enemy", "group": "command_hostiles", "x": 11, "z": -6},
+    {"id": "g3", "kind": "enemy", "group": "command_hostiles", "x": -12, "z": 0},
+    {"id": "g4", "kind": "enemy", "group": "command_hostiles", "x": 12, "z": 0}
+  ],
+  "objectiveMarkers": [],
+  "exitMarkers": [
+    {"id": "extraction_pad", "x": 0, "z": -10.9, "half": 1.5, "doorId": "door_north"}
+  ]
+}

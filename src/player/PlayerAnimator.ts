@@ -13,11 +13,33 @@ export class PlayerAnimator {
   private runPhase = 0;
   private aimBlend = 0;
   private runBlend = 0;
+  /** 0..1 weapon kick, decays quickly. */
+  private recoil = 0;
+  private reloadTime = 0;
+  private reloadLeft = 0;
 
   constructor(private readonly rig: CharacterRig) {}
 
+  /** A shot just went off: kick the weapon arms up briefly. */
+  kick(): void {
+    this.recoil = 1;
+  }
+
+  /** Dips the weapon arms for `duration` seconds, matching the timed reload state. */
+  startReload(duration: number): void {
+    this.reloadTime = duration;
+    this.reloadLeft = duration;
+  }
+
+  endReload(): void {
+    this.reloadLeft = 0;
+  }
+
   update(dt: number, s: AnimInput): void {
     this.time += dt;
+    this.recoil = Math.max(0, this.recoil - dt * 9);
+    this.reloadLeft = Math.max(0, this.reloadLeft - dt);
+    const reload = this.reloadLeft > 0 && this.reloadTime > 0 ? Math.sin((1 - this.reloadLeft / this.reloadTime) * Math.PI) : 0;
     this.runBlend = lerp(this.runBlend, s.speed01, 1 - Math.exp(-12 * dt));
     this.aimBlend = lerp(this.aimBlend, s.aiming ? 1 : 0, 1 - Math.exp(-14 * dt));
     this.runPhase += dt * (7 + 5 * this.runBlend) * (this.runBlend > 0.02 ? 1 : 0);
@@ -36,8 +58,9 @@ export class PlayerAnimator {
     const carryLeft = -swing * 0.7 + idle * 0.04;
     const carryRight = swing * 0.7 - idle * 0.04;
     const raised = -Math.PI / 2 + 0.1;
-    leftArm.rotation.x = lerp(carryLeft, raised, this.aimBlend);
-    rightArm.rotation.x = lerp(carryRight, raised, this.aimBlend);
+    const pose = this.recoil * 0.3 + reload * 0.9;
+    leftArm.rotation.x = lerp(carryLeft, raised, this.aimBlend) + pose;
+    rightArm.rotation.x = lerp(carryRight, raised, this.aimBlend) + pose;
     leftArm.rotation.z = lerp(0, 0.35, this.aimBlend);
     rightArm.rotation.z = lerp(0, -0.05, this.aimBlend);
   }

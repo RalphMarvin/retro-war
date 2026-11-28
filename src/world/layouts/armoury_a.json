@@ -1,0 +1,39 @@
+{
+  "id": "armoury_a",
+  "floor": {"width": 22, "depth": 22},
+  "walls": [
+    {"cx": -3.5, "cz": -1, "width": 0.6, "depth": 4},
+    {"cx": 3.5, "cz": -1, "width": 0.6, "depth": 4}
+  ],
+  "doors": [
+    {"id": "door_south", "side": "south", "offset": 0, "width": 3, "role": "entry"},
+    {"id": "door_north", "side": "north", "offset": 0, "width": 3, "role": "exit"}
+  ],
+  "props": [
+    {"type": "serverRack", "x": -10, "z": -4, "rotationDeg": 90},
+    {"type": "serverRack", "x": -10, "z": -2, "rotationDeg": 90},
+    {"type": "serverRack", "x": -10, "z": 0, "rotationDeg": 90},
+    {"type": "serverRack", "x": 10, "z": -4, "rotationDeg": 90},
+    {"type": "serverRack", "x": 10, "z": -2, "rotationDeg": 90},
+    {"type": "serverRack", "x": 10, "z": 0, "rotationDeg": 90},
+    {"type": "crate", "x": 0, "z": -1, "rotationDeg": 0},
+    {"type": "crate", "x": 0, "z": -2.4, "rotationDeg": 0},
+    {"type": "supplyBox", "x": -6, "z": 5, "rotationDeg": 0},
+    {"type": "supplyBox", "x": 6, "z": 5, "rotationDeg": 0},
+    {"type": "barrel", "x": -8.5, "z": -9, "rotationDeg": 0},
+    {"type": "barrel", "x": 8.5, "z": -9, "rotationDeg": 0}
+  ],
+  "spawnPoints": [
+    {"id": "player_start", "kind": "player", "x": 0, "z": 9},
+    {"id": "e1", "kind": "enemy", "group": "armoury_hostiles", "x": -7, "z": -7},
+    {"id": "e2", "kind": "enemy", "group": "armoury_hostiles", "x": 7, "z": -7},
+    {"id": "e3", "kind": "enemy", "group": "armoury_hostiles", "x": 0, "z": -8.5},
+    {"id": "e4", "kind": "enemy", "group": "armoury_hostiles", "x": -7, "z": 1},
+    {"id": "e5", "kind": "enemy", "group": "armoury_hostiles", "x": 7, "z": 1},
+    {"id": "e6", "kind": "enemy", "group": "armoury_hostiles", "x": 0, "z": -5}
+  ],
+  "objectiveMarkers": [],
+  "exitMarkers": [
+    {"id": "exit_north", "x": 0, "z": -9.9, "half": 1.2, "doorId": "door_north"}
+  ]
+}

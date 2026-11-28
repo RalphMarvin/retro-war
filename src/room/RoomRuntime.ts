@@ -1,8 +1,9 @@
 import type {CombatService} from '../combat/CombatService';
 import type {GameEvents} from '../core/GameEvents';
+import {applyBossConfig} from '../enemy/applyBossConfig';
 import {getEnemyDef} from '../enemy/EnemyCatalog';
 import type {EnemyManager, EnemySpawn} from '../enemy/EnemyManager';
-import type {RoomDef} from '../mission/MissionDefinition';
+import type {BossConfig, RoomDef} from '../mission/MissionDefinition';
 import {ObjectiveSet} from '../objectives/ObjectiveSet';
 import type {ObjectiveRegistry} from '../objectives/ObjectiveRegistry';
 import {type CompiledRoom} from '../world/compileLayout';
@@ -171,16 +172,16 @@ export class RoomRuntime {
   private spawnList(def: RoomDef, compiled: CompiledRoom): EnemySpawn[] {
     const used = new Map<string, number>();
     const out: EnemySpawn[] = [];
-    const place = (type: string, spawnGroup: string, boss = false) => {
+    const place = (type: string, spawnGroup: string, boss?: BossConfig) => {
       const points = compiled.enemySpawns.get(spawnGroup);
       if (!points?.length) throw new Error(`Room "${def.id}": layout "${compiled.id}" has no spawn group "${spawnGroup}"`);
       const i = used.get(spawnGroup) ?? 0;
       if (i >= points.length) throw new Error(`Room "${def.id}": spawn group "${spawnGroup}" has ${points.length} points, needs more`);
       used.set(spawnGroup, i + 1);
-      out.push({def: getEnemyDef(type), x: points[i].x, z: points[i].z, boss});
+      out.push({def: boss ? applyBossConfig(getEnemyDef(type), boss) : getEnemyDef(type), x: points[i].x, z: points[i].z, boss: !!boss});
     };
     for (const g of def.enemies) for (let n = 0; n < g.count; n++) place(g.type, g.spawnGroup);
-    if (def.boss) place(def.boss.type, def.boss.spawnGroup, true);
+    if (def.boss) place(def.boss.type, def.boss.spawnGroup, def.boss);
     return out;
   }
 
