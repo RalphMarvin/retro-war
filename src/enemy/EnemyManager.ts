@@ -27,7 +27,8 @@ interface Entry {
 
 /** Owns every enemy and its AI: spawning, per-step updates, attack resolution and separation. */
 export class EnemyManager {
-  private readonly entries: Entry[] = [];
+  private entries: Entry[] = [];
+  private serial = 0;
 
   constructor(
     private readonly world: EnemyWorld,
@@ -43,12 +44,18 @@ export class EnemyManager {
   }
 
   spawn(specs: readonly EnemySpawn[]): void {
-    specs.forEach((spec, i) => {
-      const enemy = new Enemy(`${spec.def.id}-${i + 1}`, spec.def, spec.x, spec.z);
+    specs.forEach((spec) => {
+      const enemy = new Enemy(`${spec.def.id}-${++this.serial}`, spec.def, spec.x, spec.z);
       const ai = new EnemyAI(enemy, this.world, {onAttack: (e) => this.attack(e)});
       this.entries.push({enemy, ai});
       this.combat.addTarget(enemy);
     });
+  }
+
+  /** Removes every enemy (used when a room unloads). Ids are never reused. */
+  clear(): void {
+    for (const e of this.entries) this.combat.removeTarget(e.enemy.id);
+    this.entries = [];
   }
 
   update(dt: number): void {

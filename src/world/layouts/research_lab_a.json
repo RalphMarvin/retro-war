@@ -1,0 +1,32 @@
+{
+  "id": "research_lab_a",
+  "floor": {"width": 24, "depth": 16},
+  "doors": [
+    {"id": "door_south", "side": "south", "offset": 0, "width": 3, "role": "entry"},
+    {"id": "door_north", "side": "north", "offset": 0, "width": 3, "role": "exit"}
+  ],
+  "props": [
+    {"type": "labTable", "x": -5, "z": -1, "rotationDeg": 0},
+    {"type": "labTable", "x": 5, "z": -1, "rotationDeg": 0},
+    {"type": "labTable", "x": 0, "z": 2.5, "rotationDeg": 0},
+    {"type": "console", "x": -10.4, "z": -3, "rotationDeg": 90},
+    {"type": "console", "x": 10.4, "z": 3, "rotationDeg": 90},
+    {"type": "crate", "x": -9, "z": 5, "rotationDeg": 0},
+    {"type": "barrel", "x": 9, "z": 5.5, "rotationDeg": 0},
+    {"type": "serverRack", "x": -11, "z": -6.5, "rotationDeg": 0}
+  ],
+  "spawnPoints": [
+    {"id": "player_start", "kind": "player", "x": 0, "z": 6},
+    {"id": "e1", "kind": "enemy", "group": "lab_hostiles", "x": -8, "z": -5},
+    {"id": "e2", "kind": "enemy", "group": "lab_hostiles", "x": 8, "z": -5},
+    {"id": "e3", "kind": "enemy", "group": "lab_hostiles", "x": 0, "z": -4},
+    {"id": "e4", "kind": "enemy", "group": "lab_hostiles", "x": -9, "z": 2},
+    {"id": "e5", "kind": "enemy", "group": "lab_hostiles", "x": 9, "z": 1}
+  ],
+  "objectiveMarkers": [
+    {"id": "drive_spot", "kind": "item", "ref": "encrypted_drive", "x": 9.5, "z": -5}
+  ],
+  "exitMarkers": [
+    {"id": "exit_north", "x": 0, "z": -6.9, "half": 1.2, "doorId": "door_north"}
+  ]
+}

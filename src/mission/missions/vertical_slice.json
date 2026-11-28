@@ -1,0 +1,32 @@
+{
+  "id": "vertical_slice",
+  "name": "Vertical Slice: Facility Breach",
+  "description": "Clear the entrance, recover the drive and extract.",
+  "difficulty": 1,
+  "environment": "military_facility",
+  "startingWeapon": "pistol",
+  "rooms": [
+    {
+      "id": "security_entrance",
+      "layout": "facility_entrance_a",
+      "playerSpawn": "player_start",
+      "enemies": [
+        {"type": "rifleman", "count": 2, "spawnGroup": "entrance_hostiles"},
+        {"type": "assault", "count": 1, "spawnGroup": "entrance_hostiles"}
+      ],
+      "objectives": [{"id": "clear_entrance", "type": "eliminate_all_enemies"}],
+      "exit": "exit_north"
+    },
+    {
+      "id": "research_lab",
+      "layout": "research_lab_a",
+      "enemies": [
+        {"type": "rifleman", "count": 2, "spawnGroup": "lab_hostiles"},
+        {"type": "assault", "count": 1, "spawnGroup": "lab_hostiles"}
+      ],
+      "objectives": [{"id": "collect_drive", "type": "collect_item", "target": "encrypted_drive", "required": 1, "description": "Recover the encrypted drive"}],
+      "extraction": "exit_north"
+    }
+  ],
+  "rewards": {"experience": 150, "currency": 75}
+}

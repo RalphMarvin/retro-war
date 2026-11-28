@@ -50,8 +50,27 @@ export interface CombatSnapshot {
   readonly target: TargetSnapshot | null;
 }
 
+export interface ObjectiveSnapshot {
+  readonly id: string;
+  readonly description: string;
+  readonly current: number;
+  readonly required: number;
+  readonly completed: boolean;
+}
+
+export interface MissionSnapshot {
+  readonly name: string;
+  readonly roomIndex: number;
+  readonly roomCount: number;
+  readonly objectives: readonly ObjectiveSnapshot[];
+  /** The current room is cleared and its exit (or extraction point) is open. */
+  readonly exitOpen: boolean;
+  readonly extraction: boolean;
+}
+
 export interface GameSnapshot {
   readonly state: GameState;
+  readonly mission: MissionSnapshot | null;
   readonly elapsed: number;
   readonly player: PlayerSnapshot;
   readonly combat: CombatSnapshot;
@@ -68,6 +87,7 @@ export class GameRuntime {
   constructor(
     private readonly playerSource: () => PlayerSnapshot,
     private readonly combatSource: () => CombatSnapshot = () => NO_COMBAT,
+    private readonly missionSource: () => MissionSnapshot | null = () => null,
   ) {
     this.clock.pause();
   }
@@ -120,6 +140,7 @@ export class GameRuntime {
   getSnapshot(): GameSnapshot {
     return Object.freeze({
       state: this._state,
+      mission: this.missionSource(),
       elapsed: this.clock.elapsed,
       player: Object.freeze({...this.playerSource()}),
       combat: Object.freeze({...this.combatSource()}),

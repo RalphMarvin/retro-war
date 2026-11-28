@@ -1,0 +1,35 @@
+{
+  "id": "server_room_a",
+  "floor": {"width": 24, "depth": 16},
+  "walls": [
+    {"cx": -4, "cz": -2, "width": 0.6, "depth": 5},
+    {"cx": 4, "cz": -2, "width": 0.6, "depth": 5}
+  ],
+  "doors": [
+    {"id": "door_south", "side": "south", "offset": 0, "width": 3, "role": "entry"},
+    {"id": "door_north", "side": "north", "offset": 6, "width": 3, "role": "exit"}
+  ],
+  "props": [
+    {"type": "serverRack", "x": -10, "z": -2, "rotationDeg": 90},
+    {"type": "serverRack", "x": -10, "z": 0, "rotationDeg": 90},
+    {"type": "serverRack", "x": 10, "z": -2, "rotationDeg": 90},
+    {"type": "serverRack", "x": 10, "z": 0, "rotationDeg": 90},
+    {"type": "console", "x": -7, "z": 4, "rotationDeg": 0},
+    {"type": "console", "x": 7, "z": 4, "rotationDeg": 0},
+    {"type": "crate", "x": 0, "z": 1, "rotationDeg": 0}
+  ],
+  "spawnPoints": [
+    {"id": "player_start", "kind": "player", "x": 0, "z": 6},
+    {"id": "e1", "kind": "enemy", "group": "server_hostiles", "x": -8, "z": -5},
+    {"id": "e2", "kind": "enemy", "group": "server_hostiles", "x": 8, "z": -5.5},
+    {"id": "e3", "kind": "enemy", "group": "server_hostiles", "x": 0, "z": -5.5},
+    {"id": "e4", "kind": "enemy", "group": "server_hostiles", "x": -8, "z": 2},
+    {"id": "e5", "kind": "enemy", "group": "server_hostiles", "x": 8, "z": 1.5}
+  ],
+  "objectiveMarkers": [
+    {"id": "terminal_spot", "kind": "target", "ref": "server_terminal", "x": 0, "z": -5}
+  ],
+  "exitMarkers": [
+    {"id": "exit_north", "x": 6, "z": -6.9, "half": 1.2, "doorId": "door_north"}
+  ]
+}

@@ -15,18 +15,45 @@ export interface TriggerEvents {
 }
 
 export class CollisionWorld {
-  private readonly blockers: AABB[];
-  private readonly triggers: {id: string; area: AABB}[];
+  // The blocker array is mutated in place so consumers holding `blockerBoxes` always see the live set.
+  private readonly blockers: AABB[] = [];
+  private triggers: {id: string; area: AABB}[] = [];
   private inside = new Set<string>();
 
-  constructor(layout: RoomLayout) {
-    this.blockers = [...layout.walls, ...layout.obstacles.map((o) => o.collider)];
+  constructor(layout?: RoomLayout) {
+    if (layout) this.load(layout);
+  }
+
+  /** Replaces all blockers and triggers with those of `layout`. */
+  load(layout: RoomLayout): void {
+    this.blockers.length = 0;
+    this.blockers.push(...layout.walls, ...layout.obstacles.map((o) => o.collider));
     this.triggers = layout.triggers.map((t) => ({id: t.id, area: t.area}));
+    this.inside = new Set();
   }
 
   /** Solid boxes bullets cannot pass through. */
   get blockerBoxes(): readonly AABB[] {
     return this.blockers;
+  }
+
+  /** Adds a temporary blocker; returns a function that removes it. */
+  addBlocker(box: AABB): () => void {
+    this.blockers.push(box);
+    return () => {
+      const i = this.blockers.indexOf(box);
+      if (i >= 0) this.blockers.splice(i, 1);
+    };
+  }
+
+  addTrigger(id: string, area: AABB): void {
+    this.removeTrigger(id);
+    this.triggers.push({id, area});
+  }
+
+  removeTrigger(id: string): void {
+    this.triggers = this.triggers.filter((t) => t.id !== id);
+    this.inside.delete(id);
   }
 
   move(from: Vec2, dx: number, dz: number, radius: number): Vec2 {

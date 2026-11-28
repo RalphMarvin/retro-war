@@ -1,11 +1,10 @@
 import {CombatService} from '../combat/CombatService';
 import {ShotVisuals} from '../combat/ShotVisuals';
-import {PISTOL} from '../combat/WeaponCatalog';
+import {getWeapon} from '../combat/WeaponCatalog';
+import {SoundEffects} from '../audio/SoundEffects';
 import {WeaponController} from '../combat/WeaponController';
-import {UpdatePhase, GameRuntime, type CombatSnapshot, type GameSnapshot} from '../core/GameRuntime';
-import {ASSAULT, RIFLEMAN} from '../enemy/EnemyCatalog';
+import {UpdatePhase, GameRuntime, type CombatSnapshot, type GameSnapshot, type MissionSnapshot} from '../core/GameRuntime';
 import {EnemyManager} from '../enemy/EnemyManager';
-import {EnemyView} from '../enemy/EnemyView';
 import {GameState} from '../core/GameState';
 import {EMPTY_INPUT, InputStore, type InputState} from '../input/InputState';
 import {createMercenary} from '../player/CharacterFactory';
@@ -17,26 +16,22 @@ import {PlayerState} from '../player/PlayerState';
 import {CameraController, type CameraMode} from '../render/CameraController';
 import {GeometryLibrary} from '../render/GeometryLibrary';
 import {MaterialLibrary} from '../render/MaterialLibrary';
-import {buildRoom} from '../render/RoomBuilder';
+import {RoomPresenter} from '../render/RoomPresenter';
 import {ThreeRenderer} from '../render/ThreeRenderer';
 import {ThreeScene} from '../render/ThreeScene';
 import type {Enemy} from '../enemy/Enemy';
-import type {EnemySpawn} from '../enemy/EnemyManager';
+import {DEFAULT_MISSION_ID} from '../mission/MissionCatalog';
+import {MissionLoader} from '../mission/MissionLoader';
+import type {MissionResults, MissionRuntime} from '../mission/MissionRuntime';
+import {RoomRuntime, RoomState} from '../room/RoomRuntime';
 import {CollisionWorld} from '../world/CollisionWorld';
 import {RoomBounds} from '../world/RoomBounds';
-import {createTestRoom} from '../world/RoomLayout';
 
 const PLAYING_ONLY = [GameState.Playing] as const;
 
-const TEST_ROOM_SPAWNS: readonly EnemySpawn[] = [
-  {def: RIFLEMAN, x: -9, z: -5},
-  {def: RIFLEMAN, x: 9, z: -5},
-  {def: ASSAULT, x: -3, z: -6},
-  {def: ASSAULT, x: 4, z: -6},
-];
-
 export interface SessionOptions {
   cameraMode?: CameraMode;
+  missionId?: string;
 }
 
 /** Owns every per-screen resource. `dispose()` releases all of it. */
@@ -51,13 +46,16 @@ export class GameSession {
   private readonly player = new PlayerState();
   private readonly weapons: WeaponController;
   private enemies!: EnemyManager;
+  private mission!: MissionRuntime;
+  private room!: RoomRuntime;
+  private readonly sound: SoundEffects;
+  private readonly presenter: RoomPresenter;
   private currentInput: InputState = EMPTY_INPUT;
   private disposed = false;
 
   constructor(canvas: HTMLCanvasElement, options: SessionOptions = {}) {
-    const layout = createTestRoom();
-    const bounds = new RoomBounds(layout.bounds);
-    const world = new CollisionWorld(layout);
+    const world = new CollisionWorld();
+    const bounds = new RoomBounds({minX: 0, maxX: 0, minZ: 0, maxZ: 0});
 
     this.renderer = new ThreeRenderer(canvas, {
       onBackground: () => this.runtime.pause(),
@@ -65,10 +63,12 @@ export class GameSession {
     this.runtime = new GameRuntime(
       () => this.player.toSnapshot(),
       () => this.combatSnapshot(),
+      () => (this.mission ? this.missionSnapshot() : null),
     );
     this.camera = new CameraController(bounds, options.cameraMode ?? 'follow');
 
-    this.scene.add(buildRoom(layout, this.geo, this.mats));
+    this.sound = new SoundEffects(this.runtime.events);
+    this.presenter = new RoomPresenter(this.scene, this.geo, this.mats, this.runtime.events);
 
     const rig = createMercenary(this.geo, this.mats);
     this.scene.add(rig.root);
@@ -82,8 +82,9 @@ export class GameSession {
     );
     const p = this.player;
 
-    // Only the pistol is equipped for now; the rifle and shotgun are defined but not wired.
-    this.weapons = new WeaponController([PISTOL], this.runtime.events);
+    const loader = new MissionLoader();
+    const def = loader.loadDefinition(options.missionId ?? DEFAULT_MISSION_ID);
+    this.weapons = new WeaponController([getWeapon(def.startingWeapon)], this.runtime.events);
     const combat = new CombatService(world.blockerBoxes, this.runtime.events);
     this.enemies = new EnemyManager(
       {
@@ -97,15 +98,30 @@ export class GameSession {
       this.runtime.events,
       combat,
     );
-    this.enemies.spawn(TEST_ROOM_SPAWNS);
-    const enemyViews = this.enemies.enemies.map((e) => new EnemyView(e, this.geo, this.mats));
-    enemyViews.forEach((v) => this.scene.add(v.root));
+    const room = new RoomRuntime({world, enemies: this.enemies, combat, events: this.runtime.events, visuals: this.presenter});
+    this.room = room;
     this.runtime.events.on('playerDied', () => this.runtime.setState(GameState.GameOver));
     const shotVisuals = new ShotVisuals(this.scene.scene, this.geo, this.runtime.events);
 
-    rig.root.position.set(p.x, 0, p.z);
-    rig.root.rotation.y = p.yaw;
-    this.camera.snapTo(p.x, p.z);
+    this.runtime.events.on('missionCompleted', () => this.runtime.setState(GameState.Completed));
+
+    const placePlayer = (x: number, z: number) => {
+      bounds.setArea(room.compiled!.layout.bounds);
+      p.x = p.prevX = x;
+      p.z = p.prevZ = z;
+      p.yaw = Math.PI;
+      rig.root.position.set(x, 0, z);
+      rig.root.rotation.y = p.yaw;
+      this.camera.snapTo(x, z);
+      this.input.reset();
+    };
+    this.mission = loader.load(def.id, {
+      events: this.runtime.events,
+      room,
+      placePlayer,
+      now: () => this.runtime.clock.elapsed,
+      isPlayerAlive: () => p.alive,
+    });
 
     this.runtime.registerSystem({
       id: 'input',
@@ -160,7 +176,7 @@ export class GameSession {
       phase: UpdatePhase.Camera,
       activeIn: PLAYING_ONLY,
       frameUpdate: (dt) => {
-        enemyViews.forEach((v) => v.update(this.camera.camera));
+        this.presenter.update(dt, this.camera.camera);
         shotVisuals.update(dt);
       },
     });
@@ -210,6 +226,34 @@ export class GameSession {
     return best ?? this.enemies.enemies[0];
   }
 
+  private missionSnapshot(): MissionSnapshot {
+    const def = this.mission.def;
+    const exitOpen = this.room.state === RoomState.Completed;
+    return {
+      name: def.name,
+      roomIndex: this.mission.state.currentRoomIndex,
+      roomCount: def.rooms.length,
+      objectives: this.room.objectiveStates.map((o) => ({
+        id: o.id,
+        description: o.description,
+        current: o.currentProgress,
+        required: o.requiredProgress,
+        completed: o.completed,
+      })),
+      exitOpen,
+      extraction: this.mission.extractionActive,
+    };
+  }
+
+  get results(): MissionResults {
+    return this.mission.results;
+  }
+
+  /** Browsers need a user gesture before audio can play. */
+  unlockAudio(): void {
+    this.sound.unlock();
+  }
+
   get snapshot(): GameSnapshot {
     return this.runtime.getSnapshot();
   }
@@ -229,6 +273,9 @@ export class GameSession {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.mission.dispose();
+    this.presenter.destroy();
+    this.sound.dispose();
     this.renderer.dispose();
     this.geo.dispose();
     this.mats.dispose();

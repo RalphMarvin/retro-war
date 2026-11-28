@@ -22,6 +22,14 @@ export interface GameEventMap {
   shotResolved: {weaponId: string; originX: number; originZ: number; rays: ShotRay[]};
   damageApplied: {targetId: string; amount: number; health: number; maxHealth: number; critical: boolean; x: number; z: number};
   enemyDefeated: {id: string; enemyType: string; x: number; z: number};
+  itemCollected: {id: string; x: number; z: number};
+  targetDestroyed: {id: string; x: number; z: number};
+  explosion: {x: number; z: number; radius: number};
+  roomStateChanged: {roomId: string; from: string; to: string};
+  objectiveProgressed: {id: string; current: number; required: number};
+  objectiveCompleted: {id: string};
+  missionCompleted: {missionId: string};
+  missionFailed: {missionId: string};
 }
 
 export class GameEvents extends EventBus<GameEventMap> {}

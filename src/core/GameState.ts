@@ -3,4 +3,5 @@ export enum GameState {
   Playing = 'playing',
   Paused = 'paused',
   GameOver = 'gameOver',
+  Completed = 'completed',
 }

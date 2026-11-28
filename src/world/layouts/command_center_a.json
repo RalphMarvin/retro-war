@@ -1,0 +1,29 @@
+{
+  "id": "command_center_a",
+  "floor": {"width": 24, "depth": 16},
+  "doors": [
+    {"id": "door_south", "side": "south", "offset": 0, "width": 3, "role": "entry"},
+    {"id": "door_north", "side": "north", "offset": 0, "width": 4, "role": "exit"}
+  ],
+  "props": [
+    {"type": "console", "x": -6, "z": -2, "rotationDeg": 0},
+    {"type": "console", "x": 6, "z": -2, "rotationDeg": 0},
+    {"type": "labTable", "x": 0, "z": 1, "rotationDeg": 90},
+    {"type": "serverRack", "x": -11, "z": 1, "rotationDeg": 90},
+    {"type": "serverRack", "x": 11, "z": 1, "rotationDeg": 90},
+    {"type": "crate", "x": -8, "z": 5, "rotationDeg": 0},
+    {"type": "crate", "x": 8, "z": 5, "rotationDeg": 0}
+  ],
+  "spawnPoints": [
+    {"id": "player_start", "kind": "player", "x": 0, "z": 6},
+    {"id": "e1", "kind": "enemy", "group": "command_hostiles", "x": -8, "z": -5},
+    {"id": "e2", "kind": "enemy", "group": "command_hostiles", "x": 8, "z": -5},
+    {"id": "e3", "kind": "enemy", "group": "command_hostiles", "x": 0, "z": -5.5},
+    {"id": "e4", "kind": "enemy", "group": "command_hostiles", "x": -9, "z": 3},
+    {"id": "e5", "kind": "enemy", "group": "command_hostiles", "x": 9, "z": 3}
+  ],
+  "objectiveMarkers": [],
+  "exitMarkers": [
+    {"id": "extraction_pad", "x": 0, "z": -6.8, "half": 1.5, "doorId": "door_north"}
+  ]
+}

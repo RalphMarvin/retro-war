@@ -1,7 +1,15 @@
 import type {AABB} from './collisionMath';
 
 export class RoomBounds {
-  constructor(readonly area: AABB) {}
+  constructor(private current: AABB) {}
+
+  get area(): AABB {
+    return this.current;
+  }
+
+  setArea(area: AABB): void {
+    this.current = area;
+  }
 
   clampPoint(x: number, z: number, margin = 0): {x: number; z: number} {
     const a = this.area;

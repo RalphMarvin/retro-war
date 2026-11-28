@@ -1,10 +1,11 @@
 import {useEffect, useRef, useState} from 'react';
-import type {CombatSnapshot} from '../core/GameRuntime';
+import type {CombatSnapshot, MissionSnapshot} from '../core/GameRuntime';
 import {GameState} from '../core/GameState';
 import {GameSession} from '../game/GameSession';
 import {ActionButton} from './ActionButton';
 import {AimJoystick} from './AimJoystick';
 import {FireButton} from './FireButton';
+import {ResultsView} from './ResultsView';
 import {VirtualJoystick} from './VirtualJoystick';
 
 interface GameScreenProps {
@@ -29,6 +30,8 @@ export function GameScreen({suspended}: GameScreenProps) {
   const [state, setState] = useState<GameState>(GameState.Boot);
   const [health, setHealth] = useState({hp: 100, max: 100});
   const [combat, setCombat] = useState<CombatSnapshot | null>(null);
+  const [mission, setMission] = useState<MissionSnapshot | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [runId, setRunId] = useState(0);
   const [hitFlash, setHitFlash] = useState(0);
 
@@ -43,7 +46,15 @@ export function GameScreen({suspended}: GameScreenProps) {
     container.prepend(canvas);
 
     const cameraMode = new URLSearchParams(location.search).get('camera') === 'fit' ? 'fit' : 'follow';
-    const s = new GameSession(canvas, {cameraMode});
+    let s: GameSession;
+    try {
+      s = new GameSession(canvas, {cameraMode, missionId: new URLSearchParams(location.search).get('mission') ?? undefined});
+      setError(null);
+    } catch (e) {
+      canvas.remove();
+      setError((e as Error).message);
+      return;
+    }
     const offState = s.runtime.events.on('stateChanged', ({to}) => setState(to));
     const offHit = s.runtime.events.on('playerDamaged', () => setHitFlash((n) => n + 1));
 
@@ -60,7 +71,8 @@ export function GameScreen({suspended}: GameScreenProps) {
     setState(s.runtime.state);
 
     const hud = window.setInterval(() => {
-      const {player, combat: c} = s.snapshot;
+      const {player, combat: c, mission: m} = s.snapshot;
+      setMission((prev) => (JSON.stringify(prev) === JSON.stringify(m) ? prev : m));
       setHealth((h) => (h.hp === player.health && h.max === player.maxHealth ? h : {hp: player.health, max: player.maxHealth}));
       setCombat((prev) => (sameCombat(prev, c) ? prev : c));
     }, 100);
@@ -82,9 +94,22 @@ export function GameScreen({suspended}: GameScreenProps) {
 
   const paused = state === GameState.Paused;
   const dead = state === GameState.GameOver;
+  const won = state === GameState.Completed;
+  const restart = () => {
+    setHitFlash(0);
+    setRunId((n) => n + 1);
+  };
+
+  if (error) {
+    return (
+      <div className="flex h-full w-full items-center justify-center bg-slate-950 p-6">
+        <pre className="max-w-full whitespace-pre-wrap font-mono text-sm text-red-300">{error}</pre>
+      </div>
+    );
+  }
 
   return (
-    <div ref={containerRef} className="relative h-full w-full overflow-hidden bg-slate-950">
+    <div ref={containerRef} className="relative h-full w-full overflow-hidden bg-slate-950" onPointerDown={() => session?.unlockAudio()}>
       {session && (
         <>
           <VirtualJoystick input={session.input} />
@@ -104,6 +129,25 @@ export function GameScreen({suspended}: GameScreenProps) {
         </div>
         <span className="font-mono tabular-nums">{Math.round(health.hp)}</span>
       </div>
+
+      {mission && (
+        <div className="pointer-events-none absolute left-3 top-8 font-mono text-xs text-white">
+          <div className="uppercase text-white/60">
+            Room {mission.roomIndex + 1}/{mission.roomCount}
+          </div>
+          {mission.objectives.map((o) => (
+            <div key={o.id} className={o.completed ? 'text-emerald-300 line-through' : ''}>
+              {o.description}
+              {o.required > 1 && ` ${o.current}/${o.required}`}
+            </div>
+          ))}
+          {mission.exitOpen && (
+            <div className="mt-1 font-bold text-emerald-300">
+              {mission.extraction ? 'EXTRACTION OPEN: reach the green pad' : 'EXIT OPEN: go through the north door'}
+            </div>
+          )}
+                  </div>
+      )}
 
       {combat?.target && (
         <div className="pointer-events-none absolute left-1/2 top-2 flex -translate-x-1/2 items-center gap-2 text-xs text-white">
@@ -140,20 +184,7 @@ export function GameScreen({suspended}: GameScreenProps) {
         />
       )}
 
-      {dead && (
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-black/75">
-          <div className="font-mono text-3xl font-bold uppercase tracking-widest text-red-400">You died</div>
-          <button
-            className="rounded-lg bg-emerald-500 px-8 py-3 text-lg font-bold text-black"
-            onClick={() => {
-              setHitFlash(0);
-              setRunId((n) => n + 1);
-            }}
-          >
-            RESTART
-          </button>
-        </div>
-      )}
+      {(dead || won) && session && <ResultsView results={session.results} onRestart={restart} />}
 
       {paused && (
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/70">
