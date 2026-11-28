@@ -1,0 +1,15 @@
+{
+  "_note": "Placeholder ranges/defaults (spec leaves them open). Button positions are offsets from each button's default anchor, as a fraction of the viewport width (x) and height (y); positive is right/down.",
+  "version": 2,
+  "storageKey": "retro-war.save",
+  "corruptSuffix": ".corrupt",
+  "legacyKeys": ["retro-war.progress.v1"],
+  "settings": {
+    "musicVolume": {"min": 0, "max": 1, "default": 0.6},
+    "sfxVolume": {"min": 0, "max": 1, "default": 0.8},
+    "controlSensitivity": {"min": 0.5, "max": 2, "default": 1},
+    "aimAssistStrength": {"min": 0, "max": 1, "default": 0.6},
+    "buttonOffsetLimit": 0.3
+  },
+  "buttons": ["fire", "reload", "swap", "ability1", "ability2", "pause"]
+}

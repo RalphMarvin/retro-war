@@ -2,7 +2,7 @@ import {GameConfig} from '../core/GameConfig';
 import type {InputStore} from '../input/InputState';
 import {StickZone} from './StickZone';
 
-export function VirtualJoystick({input}: {input: InputStore}) {
+export function VirtualJoystick({input, travelScale}: {input: InputStore; travelScale: number}) {
   return (
     <StickZone
       side="left"
@@ -10,6 +10,7 @@ export function VirtualJoystick({input}: {input: InputStore}) {
       tint="#38bdf8"
       deadzone={GameConfig.input.moveDeadzone}
       sensitivity={GameConfig.input.moveSensitivity}
+      travelScale={travelScale}
       onChange={(v) => input.setMove(v)}
     />
   );

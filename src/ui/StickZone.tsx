@@ -7,11 +7,12 @@ interface StickZoneProps {
   tint: string;
   deadzone: number;
   sensitivity: number;
+  travelScale?: number;
   onChange: (value: StickValue, active: boolean) => void;
 }
 
-export function StickZone({side, label, tint, deadzone, sensitivity, onChange}: StickZoneProps) {
-  const {handlers, visual, radius} = useStick({onChange, deadzone, sensitivity});
+export function StickZone({side, label, tint, deadzone, sensitivity, travelScale, onChange}: StickZoneProps) {
+  const {handlers, visual, radius} = useStick({onChange, deadzone, sensitivity, travelScale});
   return (
     <div
       aria-label={label}

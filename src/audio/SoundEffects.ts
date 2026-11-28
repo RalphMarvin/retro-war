@@ -15,6 +15,8 @@ export class SoundEffects {
   private readonly offs: (() => void)[] = [];
   private noiseBuffer: AudioBuffer | null = null;
   private lastShot = 0;
+  /** 0..1 master level for all effects, independent of music. */
+  volume = 1;
 
   constructor(events: GameEvents) {
     this.offs.push(
@@ -43,13 +45,13 @@ export class SoundEffects {
 
   private play(t: Tone): void {
     const ctx = this.ctx;
-    if (!ctx || ctx.state !== 'running') return;
+    if (!ctx || ctx.state !== 'running' || this.volume <= 0) return;
     const now = ctx.currentTime;
     if (t.dur < 0.15 && now - this.lastShot < 0.02) return;
     this.lastShot = now;
     const gain = ctx.createGain();
-    gain.gain.setValueAtTime(t.gain ?? 0.1, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + t.dur);
+    gain.gain.setValueAtTime(Math.max((t.gain ?? 0.1) * this.volume, 0.0001), now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + t.dur);
     gain.connect(ctx.destination);
     const osc = ctx.createOscillator();
     osc.type = t.type ?? 'square';

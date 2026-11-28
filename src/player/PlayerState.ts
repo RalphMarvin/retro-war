@@ -44,6 +44,6 @@ export class PlayerState {
   }
 
   toSnapshot(): PlayerSnapshot {
-    return {x: this.x, z: this.z, yaw: this.yaw, health: this.health, maxHealth: this.maxHealth};
+    return {x: this.x, z: this.z, yaw: this.yaw, health: this.health, maxHealth: this.maxHealth, armor: this.armor};
   }
 }

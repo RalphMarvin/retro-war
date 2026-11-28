@@ -5,10 +5,11 @@ import {SoundEffects} from '../audio/SoundEffects';
 import {WeaponController} from '../combat/WeaponController';
 import {UpdatePhase, GameRuntime, type CombatSnapshot, type GameSnapshot, type MissionSnapshot} from '../core/GameRuntime';
 import {EnemyManager} from '../enemy/EnemyManager';
+import {GameConfig} from '../core/GameConfig';
 import {GameState} from '../core/GameState';
 import {EMPTY_INPUT, InputStore, type InputState} from '../input/InputState';
 import {createMercenary} from '../player/CharacterFactory';
-import {AimAssist} from '../player/AimAssist';
+import {AimAssist, type AimAssistConfig} from '../player/AimAssist';
 import {PlayerAiming} from '../player/PlayerAiming';
 import {PlayerAbilities, type AbilitySlotSnapshot} from '../player/PlayerAbilities';
 import {PlayerAnimator} from '../player/PlayerAnimator';
@@ -19,7 +20,8 @@ import {WeaponModelSet} from '../render/WeaponModelFactory';
 import {MissionProgressTracker, type MissionPayout} from '../progression/MissionProgressTracker';
 import {computeAttributes, toWeaponUpgrades} from '../progression/PlayerAttributes';
 import type {PlayerProgress} from '../progression/PlayerProgress';
-import {LocalProgressStore, type ProgressStore} from '../progression/ProgressStore';
+import type {GameSettings} from '../save/GameSettings';
+import type {SaveService} from '../save/SaveService';
 import {Upgrades} from '../progression/Upgrades';
 import {CameraController, type CameraMode} from '../render/CameraController';
 import {GeometryLibrary} from '../render/GeometryLibrary';
@@ -40,8 +42,8 @@ const PLAYING_ONLY = [GameState.Playing] as const;
 export interface SessionOptions {
   cameraMode?: CameraMode;
   missionId?: string;
-  /** Where persistent progress is loaded from and saved to. Defaults to localStorage. */
-  store?: ProgressStore;
+  /** Where persistent progress and settings are loaded from and saved to. */
+  save: SaveService;
 }
 
 /** Owns every per-screen resource. `dispose()` releases all of it. */
@@ -67,9 +69,11 @@ export class GameSession {
   private readonly sound: SoundEffects;
   private readonly presenter: RoomPresenter;
   private currentInput: InputState = EMPTY_INPUT;
+  private readonly assistConfig: AimAssistConfig;
+  private readonly offSettings: () => void;
   private disposed = false;
 
-  constructor(canvas: HTMLCanvasElement, options: SessionOptions = {}) {
+  constructor(canvas: HTMLCanvasElement, options: SessionOptions) {
     const world = new CollisionWorld();
     const bounds = new RoomBounds({minX: 0, maxX: 0, minZ: 0, maxZ: 0});
 
@@ -90,15 +94,18 @@ export class GameSession {
     this.scene.add(rig.root);
     const animator = new PlayerAnimator(rig);
     const movement = new PlayerMovement(world, bounds);
+    const settings = options.save.settings;
+    // A private mutable copy so the strength setting can change while the mission runs.
+    this.assistConfig = {...GameConfig.aimAssist, strength: settings.aimAssistStrength};
     const aiming = new PlayerAiming(
       new AimAssist({
         candidates: () => this.enemies.enemies.map((e) => ({id: e.id, x: e.x, z: e.z, alive: e.alive, healthFraction: e.health / e.maxHealth})),
         hasLineOfSight: (a, b) => world.hasLineOfSight(a, b),
-      }),
+      }, this.assistConfig),
     );
     const p = this.player;
 
-    const store = options.store ?? new LocalProgressStore();
+    const store = options.save;
     this.progress = store.load();
     this.upgrades = new Upgrades(this.progress, store);
     const attributes = computeAttributes(this.progress);
@@ -109,7 +116,7 @@ export class GameSession {
 
     const loader = new MissionLoader();
     const def = loader.loadDefinition(options.missionId ?? DEFAULT_MISSION_ID);
-    this.weapons = new WeaponController(buildLoadout(this.progress.level, def.startingWeapon), this.runtime.events, toWeaponUpgrades(attributes));
+    this.weapons = new WeaponController(buildLoadout(this.progress.level, def.startingWeapon, settings.loadout), this.runtime.events, toWeaponUpgrades(attributes));
     const weaponModels = new WeaponModelSet(rig.weaponMount, this.geo, this.mats);
     weaponModels.show(this.weapons.weapon.id);
     this.runtime.events.on('weaponSwitched', ({to}) => weaponModels.show(to));
@@ -153,6 +160,9 @@ export class GameSession {
       now: () => this.runtime.clock.elapsed,
       isPlayerAlive: () => p.alive,
     });
+
+    this.sound.volume = settings.sfxVolume;
+    this.offSettings = options.save.subscribe(() => this.applySettings(options.save.settings));
 
     this.tracker = new MissionProgressTracker(this.runtime.events, this.progress, store, {
       missionId: def.id,
@@ -308,6 +318,12 @@ export class GameSession {
     return Array.from({length: w.weaponCount}, (_, i) => ({name: w.nameOf(i), active: i === w.weaponIndex}));
   }
 
+  /** Live settings changes (e.g. from the in-game pause menu). Loadout applies from the next mission. */
+  applySettings(settings: GameSettings): void {
+    this.assistConfig.strength = settings.aimAssistStrength;
+    this.sound.volume = settings.sfxVolume;
+  }
+
   /** Browsers need a user gesture before audio can play. */
   unlockAudio(): void {
     this.sound.unlock();
@@ -332,6 +348,7 @@ export class GameSession {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.offSettings();
     this.tracker.dispose();
     this.abilityVisuals.dispose();
     this.mission.dispose();

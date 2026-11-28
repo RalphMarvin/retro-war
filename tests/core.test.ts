@@ -58,7 +58,7 @@ describe('EventBus', () => {
 });
 
 describe('GameRuntime state gating', () => {
-  const player = {x: 0, z: 0, yaw: 0, health: 1, maxHealth: 1};
+  const player = {x: 0, z: 0, yaw: 0, health: 1, maxHealth: 1, armor: 0};
 
   it('only runs systems in their active state and in phase order', () => {
     const rt = new GameRuntime(() => player);

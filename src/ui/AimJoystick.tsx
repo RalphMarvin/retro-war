@@ -2,7 +2,7 @@ import {GameConfig} from '../core/GameConfig';
 import type {InputStore} from '../input/InputState';
 import {StickZone} from './StickZone';
 
-export function AimJoystick({input}: {input: InputStore}) {
+export function AimJoystick({input, travelScale}: {input: InputStore; travelScale: number}) {
   return (
     <StickZone
       side="right"
@@ -10,6 +10,7 @@ export function AimJoystick({input}: {input: InputStore}) {
       tint="#f97316"
       deadzone={GameConfig.input.aimDeadzone}
       sensitivity={GameConfig.input.aimSensitivity}
+      travelScale={travelScale}
       onChange={(v, active) => input.setAim(v, active)}
     />
   );

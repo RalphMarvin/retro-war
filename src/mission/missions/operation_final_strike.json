@@ -1,0 +1,52 @@
+{
+  "id": "operation_final_strike",
+  "name": "Operation Final Strike",
+  "description": "Assault the enemy command bunker and eliminate its commander.",
+  "difficulty": 3,
+  "environment": "military_facility",
+  "startingWeapon": "pistol",
+  "rooms": [
+    {
+      "id": "outer_defences",
+      "layout": "facility_entrance_a",
+      "playerSpawn": "player_start",
+      "enemies": [
+        {"type": "assault", "count": 4, "spawnGroup": "entrance_hostiles"},
+        {"type": "heavy", "count": 1, "spawnGroup": "entrance_hostiles"}
+      ],
+      "objectives": [{"id": "clear_defences", "type": "eliminate_all_enemies"}],
+      "exit": "exit_north"
+    },
+    {
+      "id": "weapons_lab",
+      "layout": "research_lab_a",
+      "enemies": [
+        {"type": "assault", "count": 3, "spawnGroup": "lab_hostiles"},
+        {"type": "heavy", "count": 2, "spawnGroup": "lab_hostiles"}
+      ],
+      "objectives": [{"id": "collect_plans", "type": "collect_item", "target": "encrypted_drive", "required": 1, "description": "Recover the bunker plans"}],
+      "exit": "exit_north"
+    },
+    {
+      "id": "power_core",
+      "layout": "server_room_a",
+      "enemies": [
+        {"type": "assault", "count": 3, "spawnGroup": "server_hostiles"},
+        {"type": "heavy", "count": 2, "spawnGroup": "server_hostiles"}
+      ],
+      "objectives": [{"id": "destroy_core", "type": "destroy_target", "target": "server_terminal", "description": "Destroy the bunker power core"}],
+      "exit": "exit_north"
+    },
+    {
+      "id": "command_bunker",
+      "layout": "command_center_a",
+      "enemies": [
+        {"type": "assault", "count": 2, "spawnGroup": "command_hostiles"},
+        {"type": "heavy", "count": 3, "spawnGroup": "command_hostiles"}
+      ],
+      "objectives": [{"id": "eliminate_command", "type": "eliminate_all_enemies"}],
+      "extraction": "extraction_pad"
+    }
+  ],
+  "rewards": {"experience": 700, "currency": 400}
+}

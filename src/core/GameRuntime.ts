@@ -28,6 +28,8 @@ export interface PlayerSnapshot {
   readonly yaw: number;
   readonly health: number;
   readonly maxHealth: number;
+  /** Fraction of incoming damage absorbed, 0..1. */
+  readonly armor: number;
 }
 
 export interface WeaponSnapshot {

@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {GameEvents} from '../src/core/GameEvents';
-import {buildLoadout, isWeaponUnlocked} from '../src/combat/Loadout';
+import {activeLoadoutIds, buildLoadout, isWeaponUnlocked, toggleLoadout} from '../src/combat/Loadout';
 import {ASSAULT_RIFLE, PISTOL, SHOTGUN} from '../src/combat/WeaponCatalog';
 import {WeaponController} from '../src/combat/WeaponController';
 import {unlocksUpTo} from '../src/progression/Leveling';
@@ -112,5 +112,21 @@ describe('ability visuals', () => {
     events.emit('abilityEnded', {id: 'invisibility'});
     expect(v.ghostActive).toBe(false);
     v.dispose();
+  });
+});
+
+describe('chosen loadout', () => {
+  it('honours the picked weapons, ignoring locked or unknown ids', () => {
+    expect(buildLoadout(4, undefined, ['shotgun']).map((w) => w.id)).toEqual(['shotgun']);
+    expect(buildLoadout(1, undefined, ['shotgun', 'nope']).map((w) => w.id)).toEqual(['pistol']);
+    expect(buildLoadout(4, 'pistol', ['assaultRifle', 'shotgun']).map((w) => w.id)).toEqual(['assaultRifle', 'shotgun']);
+  });
+
+  it('toggles weapons, keeps at least one and never adds locked ones', () => {
+    expect(toggleLoadout(4, [], 'shotgun')).toEqual(['pistol', 'assaultRifle']);
+    expect(toggleLoadout(4, ['pistol', 'assaultRifle'], 'shotgun')).toEqual([]);
+    expect(toggleLoadout(4, ['pistol'], 'pistol')).toEqual(['pistol']);
+    expect(toggleLoadout(2, [], 'shotgun')).toEqual([]);
+    expect(activeLoadoutIds(4, ['shotgun'])).toEqual(['shotgun']);
   });
 });

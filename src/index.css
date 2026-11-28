@@ -35,3 +35,10 @@ canvas {
     opacity: 0;
   }
 }
+
+/* Menus scroll; the rest of the app disables touch panning. */
+.scrollable {
+  overflow-y: auto;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}

@@ -1,3 +1,4 @@
+import type {CSSProperties} from 'react';
 import type {AbilitySlotSnapshot} from '../player/PlayerAbilities';
 import {ActionButton} from './ActionButton';
 
@@ -6,15 +7,16 @@ const SHORT: Record<string, string> = {invisibility: 'INV', energyShield: 'SHD'}
 interface AbilityButtonProps {
   slot: AbilitySlotSnapshot;
   className?: string;
+  style?: CSSProperties;
   onPress: () => void;
 }
 
 /** Ability trigger with a cooldown overlay that drains upward and a seconds readout. */
-export function AbilityButton({slot, className = '', onPress}: AbilityButtonProps) {
+export function AbilityButton({slot, className = '', style, onPress}: AbilityButtonProps) {
   const cooling = slot.state === 'cooldown';
   const active = slot.state === 'active';
   return (
-    <div className={className}>
+    <div className={className} style={style}>
       <ActionButton
         label={<span className="text-xs">{slot.id ? (SHORT[slot.id] ?? slot.name.slice(0, 3).toUpperCase()) : '-'}</span>}
         className={`h-full w-full overflow-hidden ${active ? 'border-sky-300 bg-sky-400/40' : ''} ${cooling || slot.state === 'empty' ? 'opacity-60' : ''}`}

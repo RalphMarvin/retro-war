@@ -6,14 +6,16 @@ interface StickHandlers {
   onChange: (value: StickValue, active: boolean) => void;
   deadzone: number;
   sensitivity: number;
+  /** >1 shortens the finger travel needed for full deflection; <1 lengthens it. */
+  travelScale?: number;
 }
 
 /**
  * Floating stick: the base appears where the touch starts. Each stick tracks its own
  * pointerId and captures it, so two sticks and buttons work at the same time.
  */
-export function useStick({onChange, deadzone, sensitivity}: StickHandlers) {
-  const radius = GameConfig.input.stickRadiusPx;
+export function useStick({onChange, deadzone, sensitivity, travelScale = 1}: StickHandlers) {
+  const radius = GameConfig.input.stickRadiusPx / travelScale;
   const pointerId = useRef<number | null>(null);
   const origin = useRef({x: 0, y: 0});
   const [visual, setVisual] = useState<{baseX: number; baseY: number; knobX: number; knobY: number} | null>(null);
